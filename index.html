@@ -1,72 +1,85 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHALLENGE MANAGER</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#101827;
-  color:white;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-.container{
-  width:100%;
-  max-width:420px;
-  background:#1c293b;
-  padding:30px 24px;
-  border-radius:18px;
-  text-align:center;
-  box-shadow:0 10px 35px #0005;
-}
-.logo{font-size:42px;margin-bottom:10px}
-h1{font-size:25px;margin:10px 0;color:#55d6be}
-p{color:#bdc8d6;line-height:1.7}
-input{
-  width:100%;
-  padding:15px;
-  margin:9px 0;
-  border:1px solid #40516a;
-  border-radius:10px;
-  background:#101827;
-  color:white;
-  font-size:16px;
-}
-button{
-  width:100%;
-  padding:15px;
-  margin-top:15px;
-  border:0;
-  border-radius:10px;
-  background:#20b99b;
-  color:#10251f;
-  font-size:17px;
-  font-weight:bold;
-}
-.note{font-size:12px;margin-top:20px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHALLENGE MANAGER - تسجيل الدخول</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .login {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 320px;
+      box-shadow: 0 4px 20px #0001;
+    }
+    h2 { text-align: center; color: #1e293b; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #cbd5e1; }
+    button {
+      border: 0;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    #message { text-align: center; margin-top: 15px; }
+  </style>
 </head>
 <body>
-<div class="container">
-  <div class="logo">🏆</div>
-  <h1>CHALLENGE MANAGER</h1>
-  <p>منصة إدارة تحديات الوكالات</p>
+  <div class="login">
+    <h2>CHALLENGE MANAGER</h2>
+    <p style="text-align:center">تسجيل الدخول إلى لوحة التحكم</p>
 
-  <input type="email" placeholder="البريد الإلكتروني">
-  <input type="password" placeholder="كلمة المرور">
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button onclick="login()">تسجيل الدخول</button>
+    <p id="message"></p>
+  </div>
 
-  <button onclick="alert('سيتم تفعيل تسجيل الدخول بعد ربط Supabase')">
-    تسجيل الدخول
-  </button>
+  <script>
+    const SUPABASE_URL = "https://fdrxqnqhvdlinoqarjix.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
 
-  <p class="note">إدارة التحديات • متابعة الوكالات • تنظيم المنافسات</p>
-</div>
+    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "جارٍ تسجيل الدخول...";
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        message.style.color = "red";
+        message.textContent = "خطأ: " + error.message;
+        return;
+      }
+
+      message.style.color = "green";
+      message.textContent = "تم تسجيل الدخول بنجاح: " + data.user.email;
+    }
+  </script>
 </body>
 </html>
