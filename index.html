@@ -2,84 +2,249 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CHALLENGE MANAGER - تسجيل الدخول</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-    .login {
-      background: white;
-      padding: 30px;
-      border-radius: 15px;
-      width: 320px;
-      box-shadow: 0 4px 20px #0001;
-    }
-    h2 { text-align: center; color: #1e293b; }
-    input, button {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    input { border: 1px solid #cbd5e1; }
-    button {
-      border: 0;
-      background: #2563eb;
-      color: white;
-      cursor: pointer;
-    }
-    #message { text-align: center; margin-top: 15px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHALLENGE MANAGER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#101827;
+  color:white;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  background:#1c293b;
+  padding:30px 24px;
+  border-radius:18px;
+  box-shadow:0 10px 35px #0005;
+}
+.logo{text-align:center;font-size:45px}
+h1{text-align:center;color:#55d6be;font-size:24px}
+.subtitle{text-align:center;color:#bdc8d6}
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid #40516a;
+  border-radius:9px;
+  background:#101827;
+  color:white;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:0;
+  border-radius:9px;
+  background:#20b99b;
+  color:#10251f;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.secondary{
+  background:transparent;
+  color:#55d6be;
+  border:1px solid #55d6be;
+}
+.hidden{display:none}
+#message{
+  text-align:center;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.small{text-align:center;color:#bdc8d6;font-size:13px}
+</style>
 </head>
 <body>
-  <div class="login">
-    <h2>CHALLENGE MANAGER</h2>
-    <p style="text-align:center">تسجيل الدخول إلى لوحة التحكم</p>
 
-    <input id="email" type="email" placeholder="البريد الإلكتروني">
-    <input id="password" type="password" placeholder="كلمة المرور">
-    <button onclick="login()">تسجيل الدخول</button>
-    <p id="message"></p>
-  </div>
+<div class="container">
+  <div class="logo">🏆</div>
+  <h1>CHALLENGE MANAGER</h1>
+  <p class="subtitle">منصة إدارة تحديات الوكالات</p>
 
-  <script>
-    const SUPABASE_URL = "https://fdrxqnqhvdlinoqarjix.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
+  <section id="loginSection">
+    <input id="email" type="email"
+      placeholder="البريد الإلكتروني" autocomplete="email">
 
-    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    <input id="password" type="password"
+      placeholder="كلمة المرور" autocomplete="current-password">
 
-    async function login() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const message = document.getElementById("message");
+    <button id="loginBtn" onclick="login()">تسجيل الدخول</button>
 
-      message.textContent = "جارٍ تسجيل الدخول...";
+    <button class="secondary" onclick="showForgot()">
+      نسيت كلمة المرور؟
+    </button>
+  </section>
 
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
+  <section id="forgotSection" class="hidden">
+    <h3>استعادة كلمة المرور</h3>
+    <p class="small">أدخلي بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
+    <input id="resetEmail" type="email"
+      placeholder="البريد الإلكتروني">
+    <button onclick="sendReset()">إرسال رابط الاستعادة</button>
+    <button class="secondary" onclick="showLogin()">العودة للدخول</button>
+  </section>
 
-      if (error) {
-        message.style.color = "red";
-        message.textContent = "خطأ: " + error.message;
-        return;
-      }
+  <section id="newPasswordSection" class="hidden">
+    <h3>إنشاء كلمة مرور جديدة</h3>
+    <input id="newPassword" type="password"
+      placeholder="كلمة المرور الجديدة">
+    <input id="confirmPassword" type="password"
+      placeholder="تأكيد كلمة المرور">
+    <button onclick="saveNewPassword()">حفظ كلمة المرور</button>
+  </section>
 
-      message.style.color = "green";
-      message.textContent = "تم تسجيل الدخول بنجاح: " + data.user.email;
-    }
-  </script>
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://fdrxqnqhvdlinoqarjix.supabase.co";
+
+const SUPABASE_KEY = sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
+
+const SITE_URL =
+  "https://samah199.github.io/challenge-manager/";
+
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginSection = document.getElementById("loginSection");
+const forgotSection = document.getElementById("forgotSection");
+const newPasswordSection = document.getElementById("newPasswordSection");
+const message = document.getElementById("message");
+
+function showMessage(text, success=false) {
+  message.style.color = success ? "#55d6be" : "#ff8585";
+  message.textContent = text;
+}
+
+function hideSections() {
+  loginSection.classList.add("hidden");
+  forgotSection.classList.add("hidden");
+  newPasswordSection.classList.add("hidden");
+}
+
+function showLogin() {
+  hideSections();
+  loginSection.classList.remove("hidden");
+  showMessage("");
+}
+
+function showForgot() {
+  hideSections();
+  forgotSection.classList.remove("hidden");
+  document.getElementById("resetEmail").value =
+    document.getElementById("email").value;
+  showMessage("");
+}
+
+function showNewPassword() {
+  hideSections();
+  newPasswordSection.classList.remove("hidden");
+  showMessage("أدخلي كلمة المرور الجديدة.");
+}
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    return showMessage("أدخلي البريد الإلكتروني وكلمة المرور.");
+  }
+
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  showMessage("جارٍ تسجيل الدخول...", true);
+
+  try {
+    const {data, error} = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showMessage("تم تسجيل الدخول بنجاح: " + data.user.email, true);
+  } catch(error) {
+    showMessage("خطأ: " + error.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendReset() {
+  const email = document.getElementById("resetEmail").value.trim();
+
+  if (!email) {
+    return showMessage("أدخلي البريد الإلكتروني.");
+  }
+
+  showMessage("جارٍ إرسال رابط الاستعادة...", true);
+
+  const {error} = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: SITE_URL
+  });
+
+  if (error) {
+    return showMessage("خطأ: " + error.message);
+  }
+
+  showMessage("تم إرسال رابط الاستعادة. افتحي بريدك الإلكتروني.", true);
+}
+
+async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    return showMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+  }
+
+  if (password !== confirm) {
+    return showMessage("كلمتا المرور غير متطابقتين.");
+  }
+
+  showMessage("جارٍ حفظ كلمة المرور...", true);
+
+  const {error} = await client.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    return showMessage("تعذر تغيير كلمة المرور: " + error.message);
+  }
+
+  await client.auth.signOut();
+
+  document.getElementById("password").value = "";
+  showLogin();
+  showMessage("تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.", true);
+}
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showNewPassword();
+  }
+});
+
+if (window.location.hash.includes("type=recovery")) {
+  showNewPassword();
+}
+</script>
+
 </body>
 </html>
