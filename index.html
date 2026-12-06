@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHALLENGE MANAGER</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#101827;
+  color:white;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  background:#1c293b;
+  padding:30px 24px;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 10px 35px #0005;
+}
+.logo{font-size:42px;margin-bottom:10px}
+h1{font-size:25px;margin:10px 0;color:#55d6be}
+p{color:#bdc8d6;line-height:1.7}
+input{
+  width:100%;
+  padding:15px;
+  margin:9px 0;
+  border:1px solid #40516a;
+  border-radius:10px;
+  background:#101827;
+  color:white;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  border:0;
+  border-radius:10px;
+  background:#20b99b;
+  color:#10251f;
+  font-size:17px;
+  font-weight:bold;
+}
+.note{font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">🏆</div>
+  <h1>CHALLENGE MANAGER</h1>
+  <p>منصة إدارة تحديات الوكالات</p>
+
+  <input type="email" placeholder="البريد الإلكتروني">
+  <input type="password" placeholder="كلمة المرور">
+
+  <button onclick="alert('سيتم تفعيل تسجيل الدخول بعد ربط Supabase')">
+    تسجيل الدخول
+  </button>
+
+  <p class="note">إدارة التحديات • متابعة الوكالات • تنظيم المنافسات</p>
+</div>
+</body>
+</html>
