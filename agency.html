@@ -3,582 +3,756 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHALLENGE MANAGER - لوحة الوكالة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHALLENGE MANAGER | منصة الوكالات</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{
- --bg:#0b1020;--panel:#141c30;--panel2:#1b2740;
- --text:#f5f7ff;--muted:#9aa8c2;--gold:#e9b95b;
- --blue:#648cff;--green:#37c995;--red:#fa7180;
- --border:#293550;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Tahoma,Arial,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:250px;background:#10182a;border-left:1px solid var(--border);
- padding:22px 15px;position:fixed;right:0;top:0;bottom:0;overflow:auto;z-index:5}
-.brand{font-size:21px;font-weight:bold;color:var(--gold);margin:5px 8px 30px}
-.brand small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
-.nav button{display:block;width:100%;text-align:right;background:transparent;
- border:0;color:#c7d0e2;padding:14px;border-radius:10px;margin:5px 0}
-.nav button.active,.nav button:hover{background:#263452;color:var(--gold)}
-.main{margin-right:250px;width:calc(100% - 250px);padding:25px}
-.top{display:flex;justify-content:space-between;align-items:center;
- gap:15px;margin-bottom:25px;flex-wrap:wrap}
-h1{font-size:24px;margin:0 0 8px}
-h2{font-size:19px;margin:0 0 18px}
-p{color:var(--muted);line-height:1.8}
-.muted{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--border);
- border-radius:16px;padding:20px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.stat{background:var(--panel2);border-radius:13px;padding:18px}
-.stat strong{display:block;font-size:26px;color:var(--gold);margin-top:10px}
-.stat span{color:var(--muted);font-size:13px}
-.section{display:none}
-.section.active{display:block}
-.row{display:flex;gap:15px;flex-wrap:wrap}
-.field{flex:1;min-width:190px;margin-bottom:15px}
-label{display:block;color:#cbd5e8;font-size:13px;margin-bottom:8px}
-input,select,textarea{width:100%;background:#0e1729;border:1px solid var(--border);
- color:white;border-radius:9px;padding:12px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-textarea{min-height:90px;resize:vertical}
-.btn{border:0;border-radius:9px;padding:12px 17px;font-weight:bold}
-.primary{background:var(--gold);color:#17130b}
-.secondary{background:#293956;color:white}
-.danger{background:#512632;color:#ffb5bd}
-.success{background:#174b3c;color:#a4f2d3}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.badge{padding:6px 10px;border-radius:20px;background:#253550;
- color:#c8d7f4;font-size:12px}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{padding:13px;text-align:right;border-bottom:1px solid var(--border)}
-th{color:var(--gold);font-size:13px}
-.tablewrap{overflow:auto}
-.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.template{border:2px solid var(--border);padding:8px;border-radius:12px;
- background:#0e1729;cursor:pointer}
-.template.selected{border-color:var(--gold)}
-.template-preview{aspect-ratio:1;display:flex;align-items:center;
- justify-content:center;text-align:center;border-radius:8px;
- padding:10px;font-weight:bold;line-height:1.8}
-.t1{background:linear-gradient(140deg,#17284b,#526da0)}
-.t2{background:linear-gradient(140deg,#481d35,#bd6277)}
-.t3{background:linear-gradient(140deg,#172d28,#6b9a73)}
-.poster-wrap{max-width:440px;margin:auto}
-#poster{width:100%;aspect-ratio:1;position:relative;overflow:hidden;
- border-radius:15px;background:linear-gradient(145deg,#17284b,#526da0);
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- text-align:center;padding:20px;background-size:cover;background-position:center}
-#poster.custom{background-size:cover}
-#poster .shade{position:absolute;inset:0;background:#0005}
-#posterContent{position:relative;z-index:1;width:100%;text-shadow:0 2px 5px #000}
-#poster h2{font-size:25px;color:#fff;margin:8px}
-#poster p{color:white;margin:5px;font-size:13px}
-#posterLogo{width:65px;height:65px;object-fit:contain;margin-bottom:8px}
-#posterImage{max-width:90px;max-height:90px;object-fit:cover;border-radius:10px}
-.login{max-width:420px;margin:10vh auto;padding:25px}
-.hidden{display:none!important}
-.notice{background:#302b1d;color:#f7d78e;padding:13px;border-radius:10px;
- line-height:1.8;font-size:13px}
-.empty{text-align:center;padding:30px;color:var(--muted)}
-.preview-files{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-@media(max-width:900px){
- .sidebar{width:75px;padding:15px 7px}
- .brand{font-size:0;text-align:center;margin:10px 0 25px}
- .brand:first-letter{font-size:23px}
- .brand small{display:none}
- .nav button{font-size:0;text-align:center;padding:14px 4px}
- .nav button::first-letter{font-size:19px}
- .main{margin-right:75px;width:calc(100% - 75px);padding:15px}
- .grid{grid-template-columns:repeat(2,1fr)}
+:root{
+--bg:#080e1c;
+--panel:#111d32;
+--panel2:#172641;
+--blue:#5688ff;
+--purple:#a477ff;
+--green:#21c99a;
+--text:#f5f7ff;
+--muted:#a7b5cc;
 }
-@media(max-width:520px){
- .grid{grid-template-columns:1fr 1fr;gap:8px}
- .stat{padding:13px}
- .stat strong{font-size:21px}
- .templates{grid-template-columns:repeat(2,1fr)}
- .panel{padding:14px}
- h1{font-size:20px}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.container{max-width:1150px;margin:auto;padding:20px}
+nav{
+display:flex;justify-content:space-between;align-items:center;
+padding:18px 5%;border-bottom:1px solid #26344d;
+position:sticky;top:0;background:#080e1cf5;z-index:10;
+}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:var(--blue)}
+.nav-actions{display:flex;gap:8px}
+.btn{
+border:0;border-radius:10px;padding:13px 20px;
+font-weight:bold;color:white;background:var(--blue);
+}
+.btn:hover{filter:brightness(1.12)}
+.btn-outline{background:transparent;border:1px solid #53688a}
+.btn-green{background:#159b75}
+.btn-red{background:#bd4050}
+.hero{
+padding:85px 20px 65px;text-align:center;
+background:
+radial-gradient(ellipse at 50% 0%,#254b9b55,transparent 65%);
+}
+.tag{
+display:inline-block;padding:9px 16px;border-radius:30px;
+background:#243b66;color:#b9d0ff;margin-bottom:22px;
+}
+.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.3;margin:0 0 20px}
+.gradient{
+background:linear-gradient(90deg,#70a4ff,#bd91ff);
+-webkit-background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);font-size:18px;line-height:2;max-width:700px;margin:20px auto 30px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.features{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;margin:45px 0;
+}
+.feature{
+background:var(--panel);border:1px solid #263955;
+border-radius:17px;padding:25px;
+}
+.feature-icon{font-size:32px;margin-bottom:15px}
+.feature h3{margin:0 0 12px}
+.feature p{color:var(--muted);line-height:1.8;margin:0}
+.section-title{text-align:center;margin:65px 0 30px}
+.section-title p{color:var(--muted);line-height:1.8}
+.pricing{
+max-width:440px;margin:30px auto;background:var(--panel);
+border:1px solid #536b9d;border-radius:20px;padding:30px;
+text-align:center;
+}
+.price{font-size:42px;font-weight:bold;margin:18px 0}
+.price small{font-size:15px;color:var(--muted)}
+.pricing li{text-align:right;margin:14px 0;color:#d1dced;list-style:none}
+.pricing ul{padding:0}
+.pricing li:before{content:"✓ ";color:var(--green);font-weight:bold}
+.footer{text-align:center;padding:40px;color:var(--muted);border-top:1px solid #26344d;margin-top:50px}
+
+/* النوافذ */
+.modal{
+position:fixed;inset:0;background:#000b;z-index:30;
+display:flex;align-items:center;justify-content:center;
+padding:15px;overflow:auto;
+}
+.modal-box{
+width:100%;max-width:450px;background:var(--panel);
+border:1px solid #344968;border-radius:20px;padding:27px;
+margin:auto;
+}
+.modal-box h2{margin-top:0}
+.field{margin:15px 0}
+.field label{display:block;margin-bottom:8px;color:#cbd8ed}
+.field input{
+width:100%;padding:14px;background:#091426;
+border:1px solid #394d6b;border-radius:9px;
+color:white;font-size:15px;outline:none;
+}
+.field input:focus{border-color:var(--blue)}
+.full{width:100%;margin-top:10px}
+.message{
+display:none;padding:13px;border-radius:9px;
+margin:12px 0;line-height:1.8;overflow-wrap:anywhere;
+}
+.error{display:block;background:#602d3a;color:#ffdce3}
+.success{display:block;background:#15553f;color:#d8ffed}
+.info{display:block;background:#263e65;color:#dbeaff}
+.close{float:left;background:transparent;color:white;border:0;font-size:25px}
+
+/* لوحة الوكالة */
+.dashboard{min-height:100vh;background:var(--bg)}
+.dash-header{
+background:var(--panel);padding:20px 5%;
+display:flex;justify-content:space-between;align-items:center;
+gap:15px;flex-wrap:wrap;border-bottom:1px solid #34445b;
+}
+.dash-content{max-width:1100px;margin:auto;padding:25px 18px}
+.welcome{
+background:linear-gradient(120deg,#18396c,#38265e);
+padding:30px;border-radius:18px;margin-bottom:20px;
+}
+.welcome h1{margin-top:0}
+.trial-card{
+background:var(--panel);border:1px solid #344968;
+padding:24px;border-radius:16px;margin:20px 0;
+}
+.trial-number{font-size:35px;font-weight:bold;color:var(--green)}
+.dash-grid{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;margin:25px 0;
+}
+.dash-item{
+background:var(--panel);padding:22px;border-radius:14px;
+border:1px solid #2b3c57;
+}
+.dash-item .icon{font-size:30px}
+.dash-item h3{margin-bottom:10px}
+.dash-item p{color:var(--muted);line-height:1.8}
+.status-pill{
+display:inline-block;padding:8px 14px;border-radius:20px;
+background:#175b45;color:#b9ffe3;
+}
+@media(max-width:550px){
+nav{padding:13px}
+.logo{font-size:17px}
+.nav-actions .btn{padding:10px;font-size:12px}
+.hero{padding-top:55px}
+.container{padding:13px}
 }
 </style>
 </head>
+
 <body>
 
-<div id="loginBox" class="panel login">
- <div class="brand">CHALLENGE MANAGER</div>
- <h2>دخول الوكالة</h2>
- <p>سجّلي الدخول إلى مساحة إدارة تحديات وكالتك.</p>
- <div class="field">
-  <label>البريد الإلكتروني</label>
-  <input id="email" type="email" placeholder="Email">
- </div>
- <div class="field">
-  <label>كلمة المرور</label>
-  <input id="password" type="password" placeholder="Password">
- </div>
- <button class="btn primary" style="width:100%" onclick="login()">تسجيل الدخول</button>
- <p id="loginMsg"></p>
+<!-- الموقع التعريفي -->
+<div id="landing">
+
+<nav>
+<div class="logo">🏆 CHALLENGE <span>MANAGER</span></div>
+<div class="nav-actions">
+<button class="btn btn-outline" onclick="openModal('loginModal')">دخول الوكالات</button>
+<button class="btn" onclick="openModal('registerModal')">ابدأ الآن</button>
+</div>
+</nav>
+
+<section class="hero">
+<div class="tag">🚀 الإدارة الذكية لوكالات البث المباشر</div>
+<h1>
+أدر وكالتك باحترافية<br>
+<span class="gradient">واجعل كل تحدٍ أكثر تنظيماً</span>
+</h1>
+<p>
+منصة متكاملة تساعد الوكالات على تنظيم تحديات المذيعين،
+إنشاء بنرات احترافية، إرسال الإشعارات تلقائياً،
+وتحليل أداء المذيعين في مكان واحد.
+</p>
+<div class="hero-actions">
+<button class="btn" onclick="openModal('registerModal')">ابدأ تجربتك المجانية ←</button>
+<button class="btn btn-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">اكتشف المميزات</button>
+</div>
+</section>
+
+<div class="container">
+
+<div class="section-title" id="features">
+<h2>كل ما تحتاجه وكالتك في منصة واحدة</h2>
+<p>أدوات ذكية لتسهيل الإدارة وتوفير الوقت وتحسين الأداء.</p>
 </div>
 
-<div id="app" class="app hidden">
-<aside class="sidebar">
- <div class="brand">CM
-  <small>CHALLENGE MANAGER</small>
- </div>
- <nav class="nav">
-  <button class="active" onclick="showSection('dashboard',this)">🏠 الرئيسية</button>
-  <button onclick="showSection('create',this)">➕ إنشاء تحدٍ</button>
-  <button onclick="showSection('challenges',this)">📅 التحديات</button>
-  <button onclick="showSection('design',this)">🎨 تصميم الملصق</button>
-  <button onclick="showSection('analysis',this)">📊 تحليل المذيعين</button>
-  <button onclick="showSection('telegram',this)">✈️ Telegram</button>
-  <button onclick="showSection('settings',this)">⚙️ إعدادات الوكالة</button>
- </nav>
- <button class="btn danger" style="width:100%;margin-top:25px" onclick="logout()">تسجيل الخروج</button>
-</aside>
+<div class="features">
 
-<main class="main">
- <header class="top">
-  <div>
-   <h1 id="pageTitle">لوحة الوكالة</h1>
-   <span class="muted">إدارة التحديات والمذيعين والملصقات</span>
-  </div>
-  <span class="badge" id="accountLabel">حساب الوكالة</span>
- </header>
+<div class="feature">
+<div class="feature-icon">🎨</div>
+<h3>بنرات التحديات</h3>
+<p>ارفع صورة التحدي وشعار الوكالة، واختر من عدة قوالب مربعة أو ارفع قالبك الخاص، مع إضافة جميع المعلومات تلقائياً.</p>
+</div>
 
- <section id="dashboard" class="section active">
-  <div class="grid">
-   <div class="stat"><span>إجمالي التحديات</span><strong id="totalCount">0</strong></div>
-   <div class="stat"><span>تحديات اليوم</span><strong id="todayCount">0</strong></div>
-   <div class="stat"><span>التحديات القادمة</span><strong id="upcomingCount">0</strong></div>
-   <div class="stat"><span>الملصقات المنشأة</span><strong id="posterCount">0</strong></div>
-  </div>
-  <div class="panel" style="margin-top:20px">
-   <h2>مرحباً بك في CHALLENGE MANAGER</h2>
-   <p>من هنا يمكنك إنشاء تحديات المذيعين، تصميم الملصقات، ومتابعة المواعيد.</p>
-   <div class="actions">
-    <button class="btn primary" onclick="showSection('create')">إنشاء تحدٍ جديد</button>
-    <button class="btn secondary" onclick="showSection('challenges')">عرض التحديات</button>
-   </div>
-  </div>
-  <div class="panel">
-   <h2>آخر التحديات</h2>
-   <div id="recentChallenges" class="empty">لا توجد تحديات حتى الآن.</div>
-  </div>
- </section>
+<div class="feature">
+<div class="feature-icon">📨</div>
+<h3>إرسال Telegram</h3>
+<p>تنظيم إرسال إشعارات التحديات إلى مجموعات Telegram وفق المواعيد المحددة.</p>
+</div>
 
- <section id="create" class="section">
-  <div class="panel">
-   <h2>إنشاء تحدٍ جديد</h2>
-   <div class="row">
-    <div class="field"><label>اسم الوكالة</label><input id="agencyName" placeholder="اسم الوكالة"></div>
-    <div class="field"><label>أيدي الوكالة</label><input id="agencyId" placeholder="Agency ID"></div>
-   </div>
-   <div class="row">
-    <div class="field"><label>اسم المذيع</label><input id="hostName" placeholder="اسم المذيع"></div>
-    <div class="field"><label>أيدي المذيع</label><input id="hostId" placeholder="ID المذيع"></div>
-   </div>
-   <div class="row">
-    <div class="field"><label>اسم الخصم</label><input id="opponentName" placeholder="اسم الخصم"></div>
-    <div class="field"><label>أيدي الخصم (اختياري)</label><input id="opponentId" placeholder="ID الخصم"></div>
-   </div>
-   <div class="row">
-    <div class="field"><label>تاريخ التحدي</label><input id="challengeDate" type="date"></div>
-    <div class="field"><label>وقت التحدي</label><input id="challengeTime" type="time"></div>
-   </div>
-   <div class="field">
-    <label>رابط صفحة المذيع</label>
-    <input id="hostLink" type="url" placeholder="https://...">
-   </div>
-   <div class="field">
-    <label>صورة التحدي</label>
-    <input id="challengeImage" type="file" accept="image/*" onchange="previewChallengeImage(event)">
-   </div>
-   <div class="actions">
-    <button class="btn primary" onclick="createChallenge()">إنشاء التحدي ومعاينة الملصق</button>
-   </div>
-   <p id="createMsg"></p>
-  </div>
- </section>
+<div class="feature">
+<div class="feature-icon">⏰</div>
+<h3>التذكير التلقائي</h3>
+<p>إرسال التنبيه عند إنشاء التحدي، وقبل موعده بعشر دقائق، وعند بداية التحدي.</p>
+</div>
 
- <section id="design" class="section">
-  <div class="panel">
-   <h2>تصميم الملصق</h2>
-   <p>اختاري قالباً، أو ارفعي قالب الوكالة الخاص.</p>
-   <div class="templates">
-    <div class="template selected" onclick="selectTemplate(1,this)">
-     <div class="template-preview t1">CHALLENGE<br>VS<br>LIVE</div>
-     <small>القالب الأزرق</small>
-    </div>
-    <div class="template" onclick="selectTemplate(2,this)">
-     <div class="template-preview t2">BATTLE<br>VS<br>LIVE</div>
-     <small>القالب الوردي</small>
-    </div>
-    <div class="template" onclick="selectTemplate(3,this)">
-     <div class="template-preview t3">LIVE<br>CHALLENGE<br>VS</div>
-     <small>القالب الأخضر</small>
-    </div>
-   </div>
-   <div class="row" style="margin-top:20px">
-    <div class="field">
-     <label>شعار الوكالة</label>
-     <input type="file" accept="image/*" onchange="loadLogo(event)">
-    </div>
-    <div class="field">
-     <label>رفع قالب خاص بالوكالة</label>
-     <input type="file" accept="image/*" onchange="loadCustomTemplate(event)">
-    </div>
-   </div>
-   <div class="notice">القالب الخاص يُستخدم كخلفية للملصق. يجب أن تكون الصورة مربعة للحصول على أفضل نتيجة.</div>
-  </div>
-  <div class="panel">
-   <h2>معاينة الملصق</h2>
-   <div class="poster-wrap">
-    <div id="poster">
-     <div class="shade"></div>
-     <div id="posterContent">
-      <img id="posterLogo" class="hidden">
-      <h2 id="pAgency">اسم الوكالة</h2>
-      <p id="pAgencyId">أيدي الوكالة</p>
-      <img id="posterImage" class="hidden">
-      <h2 id="pHost">اسم المذيع</h2>
-      <p id="pVs">VS</p>
-      <h2 id="pOpponent">اسم الخصم</h2>
-      <p id="pDate">التاريخ والوقت</p>
-      <p id="pHostLink">رابط المذيع</p>
-      <p style="color:#ffe2a1">CHALLENGE MANAGER</p>
-     </div>
-    </div>
-   </div>
-   <div class="actions" style="justify-content:center">
-    <button class="btn primary" onclick="downloadPoster()">تحميل الملصق PNG</button>
-   </div>
-   <p class="muted">تظهر معلومات التحدي هنا عند تعبئة بياناته في قسم إنشاء تحدٍ.</p>
-  </div>
- </section>
+<div class="feature">
+<div class="feature-icon">📊</div>
+<h3>تحليل أداء المذيعين</h3>
+<p>ارفع ملف Excel الخاص بالوكالة واحصل على تقرير شامل ودرجة تقييم ذكية وصفحة مستقلة لكل مذيع.</p>
+</div>
 
- <section id="challenges" class="section">
-  <div class="panel">
-   <h2>جدول التحديات</h2>
-   <div class="tablewrap">
-    <table>
-     <thead><tr><th>المذيع</th><th>الخصم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>الملصق</th></tr></thead>
-     <tbody id="challengeRows"></tbody>
-    </table>
-   </div>
-   <div id="noChallenges" class="empty">لم تتم إضافة تحديات بعد.</div>
-  </div>
- </section>
+<div class="feature">
+<div class="feature-icon">📅</div>
+<h3>جدول التحديات</h3>
+<p>تنظيم التحديات ومواعيدها وإعداد قائمة التحديات اليومية وإرسالها صباحاً.</p>
+</div>
 
- <section id="analysis" class="section">
-  <div class="panel">
-   <h2>تحليل أداء المذيعين</h2>
-   <p>ارفعي ملف Excel الخاص ببيانات المذيعين لبدء إعداد التقرير.</p>
-   <div class="field">
-    <label>ملف بيانات Excel</label>
-    <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
-   </div>
-   <div class="notice">
-    قسم التحليل سيقرأ بيانات الملف ويُنشئ تقريراً شاملاً وصفحة مستقلة لكل مذيع، مع درجة تقييم من 100 ونقاط القوة والضعف والتوصيات. محرك التحليل غير مربوط بعد.
-   </div>
-   <div class="actions">
-    <button class="btn primary" onclick="analysisNotice()">تحليل الملف</button>
-   </div>
-   <p id="analysisMsg"></p>
-  </div>
- </section>
+<div class="feature">
+<div class="feature-icon">🏢</div>
+<h3>إدارة الوكالة</h3>
+<p>مساحة خاصة بكل وكالة لإدارة بياناتها وتحدياتها ومذيعيها.</p>
+</div>
 
- <section id="telegram" class="section">
-  <div class="panel">
-   <h2>إعدادات Telegram</h2>
-   <div class="notice">
-    هذه صفحة إعداد الخيارات فقط. لا تضعي رمز البوت السري داخل ملف HTML؛ يجب حفظه في إعدادات الخادم أو Supabase Edge Function.
-   </div>
-   <div class="field">
-    <label>معرّف مجموعة Telegram</label>
-    <input id="telegramGroup" placeholder="-100123456789">
-   </div>
-   <h2>مواعيد الإشعارات</h2>
-   <p>إرسال عند إنشاء التحدي</p>
-   <p>تذكير قبل التحدي بـ 10 دقائق</p>
-   <p>إشعار عند حلول موعد التحدي</p>
-   <p>قائمة التحديات اليومية الساعة 08:00 صباحاً</p>
-   <button class="btn primary" onclick="telegramNotice()">حفظ الإعدادات</button>
-   <p id="telegramMsg"></p>
-  </div>
- </section>
+</div>
 
- <section id="settings" class="section">
-  <div class="panel">
-   <h2>إعدادات الوكالة</h2>
-   <div class="field"><label>اسم الوكالة</label><input id="settingName" placeholder="اسم الوكالة"></div>
-   <div class="field"><label>أيدي الوكالة</label><input id="settingId" placeholder="Agency ID"></div>
-   <div class="field">
-    <label>رابط صفحة الوكالة</label>
-    <input id="settingLink" placeholder="https://...">
-   </div>
-   <button class="btn primary" onclick="saveSettings()">حفظ البيانات على هذه الصفحة</button>
-   <p id="settingsMsg"></p>
-  </div>
- </section>
-</main>
+<div class="section-title">
+<h2>ابدأ دون مخاطرة</h2>
+<p>جرب جميع إمكانيات المنصة خلال فترة التجربة.</p>
+</div>
+
+<div class="pricing">
+<div class="tag">🎁 عرض التسجيل الجديد</div>
+<h2>التجربة المجانية</h2>
+<div class="price">7 أيام</div>
+<ul>
+<li>إنشاء حساب خاص بالوكالة</li>
+<li>تجربة أدوات إدارة التحديات</li>
+<li>تجربة قوالب البنرات</li>
+<li>اكتشاف أدوات التحليل</li>
+<li>التواصل مع الإدارة بعد انتهاء التجربة</li>
+</ul>
+<button class="btn full" onclick="openModal('registerModal')">أنشئ حساب وكالتك الآن</button>
+</div>
+
+</div>
+
+<footer class="footer">
+CHALLENGE MANAGER © 2026
+<br>منصة إدارة التحديات وتحليل أداء الوكالات
+</footer>
+</div>
+
+<!-- نافذة التسجيل -->
+<div id="registerModal" class="modal hidden">
+<div class="modal-box">
+<button class="close" onclick="closeModal('registerModal')">×</button>
+<h2>🚀 إنشاء حساب وكالة</h2>
+<p style="color:var(--muted);line-height:1.8">أنشئ حساب وكالتك وابدأ تجربتك المجانية لمدة 7 أيام.</p>
+<div id="registerMessage" class="message"></div>
+
+<form onsubmit="registerAgency(event)">
+<div class="field">
+<label>اسم الوكالة</label>
+<input id="regAgency" required placeholder="اسم وكالتك">
+</div>
+<div class="field">
+<label>اسم المسؤول</label>
+<input id="regName" required placeholder="اسم صاحب الوكالة">
+</div>
+<div class="field">
+<label>رقم الهاتف / واتساب</label>
+<input id="regPhone" required placeholder="رقم التواصل">
+</div>
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="regEmail" type="email" required placeholder="example@email.com">
+</div>
+<div class="field">
+<label>كلمة المرور</label>
+<input id="regPassword" type="password" minlength="8" required placeholder="8 أحرف على الأقل">
+</div>
+<div class="field">
+<label>تأكيد كلمة المرور</label>
+<input id="regConfirm" type="password" minlength="8" required placeholder="أعيدي كتابة كلمة المرور">
+</div>
+<button class="btn full" id="registerButton" type="submit">إنشاء الحساب وبدء التجربة</button>
+</form>
+<p style="text-align:center;color:var(--muted)">لديك حساب؟ <a href="#" onclick="switchModal('registerModal','loginModal');return false">تسجيل الدخول</a></p>
+</div>
+</div>
+
+<!-- نافذة الدخول -->
+<div id="loginModal" class="modal hidden">
+<div class="modal-box">
+<button class="close" onclick="closeModal('loginModal')">×</button>
+<h2>تسجيل دخول الوكالة</h2>
+<div id="loginMessage" class="message"></div>
+<form onsubmit="loginAgency(event)">
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="loginEmail" type="email" required>
+</div>
+<div class="field">
+<label>كلمة المرور</label>
+<input id="loginPassword" type="password" required>
+</div>
+<button class="btn full" type="submit">دخول إلى حسابي</button>
+</form>
+<p style="text-align:center"><a href="#" onclick="showForgot();return false">نسيت كلمة المرور؟</a></p>
+<p style="text-align:center;color:var(--muted)">ليس لديك حساب؟ <a href="#" onclick="switchModal('loginModal','registerModal');return false">سجل وكالتك</a></p>
+</div>
+</div>
+
+<!-- استعادة كلمة المرور -->
+<div id="forgotModal" class="modal hidden">
+<div class="modal-box">
+<button class="close" onclick="closeModal('forgotModal')">×</button>
+<h2>استعادة كلمة المرور</h2>
+<div id="forgotMessage" class="message"></div>
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="forgotEmail" type="email" placeholder="البريد المسجل">
+</div>
+<button class="btn full" onclick="resetPassword()">إرسال رابط الاستعادة</button>
+</div>
+</div>
+
+<!-- واجهة الوكالة بعد الدخول -->
+<div id="agencyDashboard" class="dashboard hidden">
+
+<div class="dash-header">
+<div class="logo">🏆 CHALLENGE <span>MANAGER</span></div>
+<button class="btn btn-red" onclick="logoutAgency()">تسجيل الخروج</button>
+</div>
+
+<div class="dash-content">
+
+<div class="welcome">
+<h1>مرحباً بك في CHALLENGE MANAGER 👋</h1>
+<p id="agencyWelcome">مساحة وكالتك الخاصة</p>
+<span class="status-pill" id="agencyStatus">التجربة المجانية</span>
+</div>
+
+<div class="trial-card">
+<h3>🎁 فترة تجربتك المجانية</h3>
+<div class="trial-number" id="trialDays">—</div>
+<p id="trialDescription" style="color:var(--muted)">يتم تحميل بيانات اشتراكك...</p>
+<div id="trialContact" class="hidden">
+<p>انتهت فترة التجربة. تواصلي مع إدارة المنصة لمتابعة الاشتراك.</p>
+<a id="whatsappLink" target="_blank" rel="noopener">
+<button class="btn btn-green">التواصل مع الإدارة عبر واتساب</button>
+</a>
+</div>
+</div>
+
+<h2>خدمات وكالتك</h2>
+<div class="dash-grid">
+
+<div class="dash-item">
+<div class="icon">🎨</div>
+<h3>بنرات التحديات</h3>
+<p>إنشاء البنرات وإضافة صور التحديات ومعلومات المذيعين.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📨</div>
+<h3>Telegram</h3>
+<p>ربط مجموعات Telegram وإدارة الإشعارات.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📊</div>
+<h3>تحليل المذيعين</h3>
+<p>رفع ملف Excel والحصول على تقرير أداء شامل.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📅</div>
+<h3>التحديات اليومية</h3>
+<p>إدارة جدول التحديات وإرسال القائمة اليومية.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+</div>
+</div>
 </div>
 
 <script>
 const SUPABASE_URL="https://fdrxqnqhvdlinoqarjix.supabase.co";
 const SUPABASE_KEY="sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SITE_URL="https://samah199.github.io/challenge-manager/";
 
-let challenges=[];
-let selectedTemplate=1;
-let logoData="";
-let challengeImageData="";
-let customTemplateData="";
-let posterCount=0;
+// ضعي رقم واتساب الإدارة هنا بصيغة دولية دون +
+const ADMIN_WHATSAPP="PUT_ADMIN_NUMBER_HERE";
 
-const $=id=>document.getElementById(id);
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-async function login(){
- const email=$("email").value.trim();
- const password=$("password").value;
- $("loginMsg").textContent="جارٍ التحقق...";
- const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error){$("loginMsg").textContent="تعذر تسجيل الدخول: "+error.message;return}
- await checkUser(data.user);
+let currentAgency=null;
+let currentSubscription=null;
+
+function openModal(id){
+document.getElementById(id).classList.remove("hidden");
 }
 
-async function checkUser(user){
- if(!user){
-  $("loginBox").classList.remove("hidden");
-  $("app").classList.add("hidden");
-  return;
- }
- const {data:profile,error}=await supabaseClient
-  .from("profiles").select("*").eq("id",user.id).maybeSingle();
-
- if(error){
-  $("loginMsg").textContent="تعذر قراءة ملف المستخدم: "+error.message;
-  return;
- }
- if(!profile || !["agency","agency_admin"].includes(profile.role)){
-  await supabaseClient.auth.signOut();
-  $("loginMsg").textContent="هذا الحساب ليس حساب وكالة. تحققي من دور المستخدم في profiles.";
-  return;
- }
- $("loginBox").classList.add("hidden");
- $("app").classList.remove("hidden");
- $("accountLabel").textContent=profile.full_name||user.email||"الوكالة";
+function closeModal(id){
+document.getElementById(id).classList.add("hidden");
 }
 
-async function logout(){
- await supabaseClient.auth.signOut();
- location.reload();
+function switchModal(oldId,newId){
+closeModal(oldId);
+openModal(newId);
 }
 
-supabaseClient.auth.getSession().then(({data})=>{
- if(data.session)checkUser(data.session.user);
+function message(id,text,type){
+const el=document.getElementById(id);
+el.textContent=text;
+el.className="message "+type;
+}
+
+function clearMessage(id){
+const el=document.getElementById(id);
+el.textContent="";
+el.className="message";
+}
+
+function showLanding(){
+document.getElementById("landing").classList.remove("hidden");
+document.getElementById("agencyDashboard").classList.add("hidden");
+}
+
+function showDashboard(){
+document.getElementById("landing").classList.add("hidden");
+document.getElementById("agencyDashboard").classList.remove("hidden");
+}
+
+async function registerAgency(event){
+event.preventDefault();
+clearMessage("registerMessage");
+
+const name=document.getElementById("regAgency").value.trim();
+const fullName=document.getElementById("regName").value.trim();
+const phone=document.getElementById("regPhone").value.trim();
+const email=document.getElementById("regEmail").value.trim();
+const password=document.getElementById("regPassword").value;
+const confirmPassword=document.getElementById("regConfirm").value;
+const button=document.getElementById("registerButton");
+
+if(password.length<8){
+message("registerMessage","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");
+return;
+}
+
+if(password!==confirmPassword){
+message("registerMessage","كلمتا المرور غير متطابقتين.","error");
+return;
+}
+
+button.disabled=true;
+button.textContent="جارٍ إنشاء الحساب...";
+
+try{
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:SITE_URL+"agency.html",
+data:{
+full_name:fullName,
+agency_name:name,
+phone:phone
+}
+}
 });
 
-function showSection(id,btn){
- document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- const names={
- dashboard:"لوحة الوكالة",create:"إنشاء تحدٍ جديد",
- challenges:"التحديات",design:"تصميم الملصق",
- analysis:"تحليل أداء المذيعين",telegram:"إعدادات Telegram",
- settings:"إعدادات الوكالة"
- };
- $("pageTitle").textContent=names[id]||"لوحة الوكالة";
+if(error)throw error;
+
+if(!data.user)throw new Error("لم يتم إنشاء الحساب.");
+
+if(!data.session){
+message(
+"registerMessage",
+"تم إنشاء الحساب. تحققي من بريدك الإلكتروني لتأكيده، ثم سجلي الدخول. إذا لم يصلك البريد راجعي إعدادات تأكيد البريد في المنصة.",
+"success"
+);
+return;
 }
 
-function selectTemplate(n,el){
- selectedTemplate=n;
- document.querySelectorAll(".template").forEach(x=>x.classList.remove("selected"));
- el.classList.add("selected");
- customTemplateData="";
- updatePoster();
+// إنشاء سجل الوكالة
+const {data:agency,error:agencyError}=await db
+.from("agencies")
+.insert({
+name:name,
+owner_id:data.user.id,
+status:"pending"
+})
+.select()
+.single();
+
+if(agencyError){
+throw new Error(
+"تم إنشاء حساب الدخول لكن تعذر إنشاء سجل الوكالة: "+
+agencyError.message+
+". لا تعيدي التسجيل قبل مراجعة قاعدة البيانات."
+);
 }
 
-function loadLogo(event){
- const file=event.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  logoData=reader.result;
-  $("posterLogo").src=logoData;
-  $("posterLogo").classList.remove("hidden");
- };
- reader.readAsDataURL(file);
+// إنشاء ملف المستخدم
+const {error:profileError}=await db
+.from("profiles")
+.upsert({
+id:data.user.id,
+full_name:fullName,
+role:"agency_admin"
+});
+
+if(profileError){
+throw new Error("تم إنشاء الوكالة لكن تعذر إعداد ملف المستخدم: "+profileError.message);
 }
 
-function loadCustomTemplate(event){
- const file=event.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  customTemplateData=reader.result;
-  updatePoster();
- };
- reader.readAsDataURL(file);
+// إنشاء تجربة 7 أيام
+const start=new Date();
+const end=new Date();
+end.setDate(end.getDate()+7);
+
+const {data:subscription,error:subscriptionError}=await db
+.from("subscriptions")
+.insert({
+agency_id:agency.id,
+plan:"trial",
+status:"trial",
+trial_starts_at:start.toISOString(),
+trial_ends_at:end.toISOString()
+})
+.select()
+.single();
+
+if(subscriptionError){
+throw new Error("تم إنشاء الوكالة لكن تعذر إنشاء الاشتراك التجريبي: "+subscriptionError.message);
 }
 
-function previewChallengeImage(event){
- const file=event.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  challengeImageData=reader.result;
-  $("posterImage").src=challengeImageData;
-  $("posterImage").classList.remove("hidden");
- };
- reader.readAsDataURL(file);
+currentAgency=agency;
+currentSubscription=subscription;
+
+message("registerMessage","تم إنشاء حساب وكالتك بنجاح! 🎉","success");
+closeModal("registerModal");
+await loadAgencyDashboard(data.user);
+
+}catch(error){
+message("registerMessage",error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="إنشاء الحساب وبدء التجربة";
+}
 }
 
-function updatePoster(){
- const poster=$("poster");
- poster.className="";
- if(customTemplateData){
-  poster.style.backgroundImage=`url("${customTemplateData}")`;
-  poster.classList.add("custom");
- }else{
-  const backgrounds={
-   1:"linear-gradient(140deg,#17284b,#526da0)",
-   2:"linear-gradient(140deg,#481d35,#bd6277)",
-   3:"linear-gradient(140deg,#172d28,#6b9a73)"
-  };
-  poster.style.backgroundImage=backgrounds[selectedTemplate];
- }
- $("pAgency").textContent=$("agencyName").value||$("settingName").value||"اسم الوكالة";
- $("pAgencyId").textContent=$("agencyId").value||$("settingId").value||"أيدي الوكالة";
- $("pHost").textContent=$("hostName").value||"اسم المذيع";
- $("pOpponent").textContent=$("opponentName").value||"اسم الخصم";
- $("pDate").textContent=($("challengeDate").value||"التاريخ")+" | "+($("challengeTime").value||"الوقت");
- $("pHostLink").textContent=$("hostLink").value||"رابط المذيع";
-}
-["agencyName","agencyId","hostName","opponentName","challengeDate","challengeTime","hostLink","settingName","settingId"]
-.forEach(id=>$(id).addEventListener("input",updatePoster));
+async function loginAgency(event){
+event.preventDefault();
+clearMessage("loginMessage");
 
-function createChallenge(){
- const host=$("hostName").value.trim();
- const opponent=$("opponentName").value.trim();
- const date=$("challengeDate").value;
- const time=$("challengeTime").value;
- if(!host||!opponent||!date||!time){
-  $("createMsg").textContent="يرجى إدخال اسم المذيع والخصم والتاريخ والوقت.";
-  return;
- }
- const item={
-  host,opponent,date,time,
-  agency:$("agencyName").value,
-  agencyId:$("agencyId").value,
-  hostId:$("hostId").value,
-  opponentId:$("opponentId").value,
-  link:$("hostLink").value,
-  image:challengeImageData,
-  createdAt:new Date().toISOString()
- };
- challenges.push(item);
- posterCount++;
- updatePoster();
- updateDashboard();
- renderChallenges();
- $("createMsg").textContent="تم تجهيز التحدي ومعاينة الملصق. هذه نسخة واجهة تجريبية؛ لم يُحفظ التحدي في قاعدة البيانات بعد.";
- showSection("design");
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPassword").value;
+
+const {data,error}=await db.auth.signInWithPassword({
+email,password
+});
+
+if(error){
+message("loginMessage","تعذر تسجيل الدخول: "+error.message,"error");
+return;
 }
 
-function renderChallenges(){
- const body=$("challengeRows");
- body.innerHTML="";
- $("noChallenges").style.display=challenges.length?"none":"block";
- challenges.forEach(c=>{
-  const tr=document.createElement("tr");
-  [c.host,c.opponent,c.date,c.time,"مضاف محلياً"].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.appendChild(td);
-  });
-  const td=document.createElement("td");
-  const btn=document.createElement("button");
-  btn.className="btn secondary";
-  btn.textContent="عرض الملصق";
-  btn.onclick=()=>{
-   $("hostName").value=c.host;
-   $("opponentName").value=c.opponent;
-   $("challengeDate").value=c.date;
-   $("challengeTime").value=c.time;
-   $("agencyName").value=c.agency||"";
-   $("agencyId").value=c.agencyId||"";
-   $("hostLink").value=c.link||"";
-   challengeImageData=c.image||"";
-   if(challengeImageData){
-    $("posterImage").src=challengeImageData;
-    $("posterImage").classList.remove("hidden");
-   }
-   updatePoster();
-   showSection("design");
-  };
-  td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
- });
+await loadAgencyDashboard(data.user);
 }
 
-function updateDashboard(){
- $("totalCount").textContent=challenges.length;
- const today=new Date().toISOString().slice(0,10);
- $("todayCount").textContent=challenges.filter(c=>c.date===today).length;
- $("upcomingCount").textContent=challenges.filter(c=>
-  new Date(c.date+"T"+c.time)>new Date()).length;
- $("posterCount").textContent=posterCount;
- $("recentChallenges").textContent=challenges.length?
-  challenges.slice(-3).map(c=>c.host+" ضد "+c.opponent+" — "+c.date+" "+c.time).join(" | "):
-  "لا توجد تحديات حتى الآن.";
+async function loadAgencyDashboard(user){
+
+const {data:profile,error:profileError}=await db
+.from("profiles")
+.select("role,full_name")
+.eq("id",user.id)
+.single();
+
+if(profileError||!profile){
+await db.auth.signOut();
+alert("تعذر قراءة بيانات المستخدم.");
+showLanding();
+return;
 }
 
-function downloadPoster(){
- updatePoster();
- if(!window.html2canvas){
-  const script=document.createElement("script");
-  script.src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
-  script.onload=downloadPoster;
-  document.head.appendChild(script);
-  return;
- }
- html2canvas($("poster"),{scale:2,useCORS:true,backgroundColor:null})
- .then(canvas=>{
-  const a=document.createElement("a");
-  a.download="challenge-poster.png";
-  a.href=canvas.toDataURL("image/png");
-  a.click();
- }).catch(()=>alert("تعذر إنشاء الصورة. حاولي مرة أخرى."));
+if(profile.role!=="agency_admin"){
+await db.auth.signOut();
+alert("هذا الحساب ليس حساب وكالة.");
+showLanding();
+return;
 }
 
-function analysisNotice(){
- const file=$("excelFile").files[0];
- $("analysisMsg").textContent=file?
-  "تم اختيار الملف: "+file.name+". ربط محرك تحليل Excel وإصدار التقرير سيكون في مرحلة التنفيذ التالية.":
-  "اختاري ملف Excel أولاً.";
+// قراءة الوكالة المرتبطة بالحساب
+const {data:agency,error:agencyError}=await db
+.from("agencies")
+.select("id,name,status")
+.eq("owner_id",user.id)
+.maybeSingle();
+
+if(agencyError||!agency){
+alert("لم يتم العثور على وكالة مرتبطة بهذا الحساب: "+(agencyError?.message||""));
+showLanding();
+return;
 }
 
-function telegramNotice(){
- $("telegramMsg").textContent=
- "تم إدخال الإعدادات في الواجهة فقط. ربط Telegram وإرسال الإشعارات يحتاجان إعداداً آمناً على الخادم.";
+currentAgency=agency;
+
+document.getElementById("agencyWelcome").textContent=
+"أهلاً "+profile.full_name+" — وكالة "+agency.name;
+
+const {data:subscription,error:subError}=await db
+.from("subscriptions")
+.select("*")
+.eq("agency_id",agency.id)
+.order("created_at",{ascending:false})
+.limit(1)
+.maybeSingle();
+
+if(subError){
+alert("تعذر تحميل الاشتراك: "+subError.message);
+return;
 }
 
-function saveSettings(){
- $("agencyName").value=$("settingName").value;
- $("agencyId").value=$("settingId").value;
- updatePoster();
- $("settingsMsg").textContent="تم تحديث بيانات المعاينة في الصفحة الحالية. لم تُحفظ في قاعدة البيانات بعد.";
+currentSubscription=subscription;
+showDashboard();
+displaySubscription();
 }
 
+function displaySubscription(){
+const sub=currentSubscription;
+
+if(!sub){
+document.getElementById("trialDays").textContent="—";
+document.getElementById("trialDescription").textContent="لا يوجد اشتراك مسجل.";
+return;
+}
+
+const now=new Date();
+let endDate=null;
+let days=0;
+
+if(sub.status==="trial"){
+endDate=sub.trial_ends_at?new Date(sub.trial_ends_at):null;
+}else if(sub.plan==="monthly"){
+endDate=sub.paid_ends_at?new Date(sub.paid_ends_at):null;
+}
+
+if(endDate){
+days=Math.ceil((endDate.getTime()-now.getTime())/86400000);
+}
+
+const status=document.getElementById("agencyStatus");
+const trialContact=document.getElementById("trialContact");
+
+if(sub.status==="cancelled"){
+document.getElementById("trialDays").textContent="ملغى";
+document.getElementById("trialDescription").textContent="هذا الاشتراك ملغى. يرجى التواصل مع الإدارة.";
+trialContact.classList.remove("hidden");
+status.textContent="اشتراك ملغى";
+}else if(sub.status==="expired"||(sub.status==="trial"&&days<=0)||(sub.plan==="monthly"&&days<=0)){
+document.getElementById("trialDays").textContent="0";
+document.getElementById("trialDescription").textContent="انتهت صلاحية اشتراكك.";
+trialContact.classList.remove("hidden");
+status.textContent="انتهى الاشتراك";
+}else{
+document.getElementById("trialDays").textContent=Math.max(days,0)+" يوم";
+document.getElementById("trialDescription").textContent=
+sub.status==="trial"?"متبقي من تجربتك المجانية.":"متبقي من اشتراكك المدفوع.";
+trialContact.classList.add("hidden");
+status.textContent=sub.status==="trial"?"تجربة مجانية":"اشتراك نشط";
+}
+
+const whatsapp=document.getElementById("whatsappLink");
+if(ADMIN_WHATSAPP!=="PUT_ADMIN_NUMBER_HERE"){
+const text=encodeURIComponent(
+"مرحباً، أنا ممثل وكالة "+(currentAgency?.name||"")+
+" وانتهت فترة التجربة في CHALLENGE MANAGER. أريد متابعة الاشتراك."
+);
+whatsapp.href="https://wa.me/"+ADMIN_WHATSAPP+"?text="+text;
+}else{
+whatsapp.href="#";
+}
+}
+
+async function showForgot(){
+closeModal("loginModal");
+openModal("forgotModal");
+}
+
+async function resetPassword(){
+clearMessage("forgotMessage");
+const email=document.getElementById("forgotEmail").value.trim();
+
+if(!email){
+message("forgotMessage","أدخلي البريد الإلكتروني.","error");
+return;
+}
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:SITE_URL+"agency.html"
+});
+
+if(error){
+message("forgotMessage",error.message,"error");
+}else{
+message("forgotMessage","تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.","success");
+}
+}
+
+async function logoutAgency(){
+await db.auth.signOut();
+currentAgency=null;
+currentSubscription=null;
+showLanding();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="PASSWORD_RECOVERY"){
+showLanding();
+alert("يمكنك تعيين كلمة مرور جديدة عبر رابط الاستعادة.");
+}
+});
+
+async function init(){
+const {data,error}=await db.auth.getSession();
+
+if(!error&&data.session){
+await loadAgencyDashboard(data.session.user);
+}else{
+showLanding();
+}
+}
+
+init();
 </script>
+
 </body>
 </html>
