@@ -33,7 +33,7 @@ a{color:#77b5ff;cursor:pointer}
 .stat{background:#26364d;padding:20px;border-radius:12px;border:1px solid #40516a}
 .stat small{color:#b7c7dc}
 .number{font-size:30px;font-weight:bold;margin-top:12px}
-table{width:100%;border-collapse:collapse;min-width:700px}
+table{width:100%;border-collapse:collapse;min-width:1000px}
 th,td{padding:13px;text-align:right;border-bottom:1px solid #40516a;vertical-align:middle}
 th{color:#a9c9f5}
 .table-wrap{overflow-x:auto}
@@ -42,6 +42,7 @@ th{color:#a9c9f5}
 .status-pending{background:#66501e;color:#ffe8a3}
 .status-suspended{background:#642d38;color:#ffd9df}
 .status-trial{background:#66501e;color:#ffe8a3}
+.status-expired{background:#642d38;color:#ffd9df}
 .muted{color:#b8c5d7;line-height:1.7}
 .actions{min-width:210px}
 .actions button{margin:3px}
@@ -96,7 +97,6 @@ body{padding:12px}
 </div>
 <button class="danger" onclick="logout()">تسجيل الخروج</button>
 </div>
-
 <div id="dashboardMessage" class="message"></div>
 <p id="adminName" class="muted"></p>
 <button class="secondary" onclick="loadDashboard()">تحديث البيانات</button>
@@ -127,7 +127,6 @@ body{padding:12px}
 <h2>إدارة الوكالات</h2>
 <p class="muted">يمكنك تفعيل الوكالات أو إيقافها من هنا.</p>
 <div id="agenciesMessage" class="message"></div>
-
 <div class="table-wrap">
 <table>
 <thead>
@@ -148,9 +147,10 @@ body{padding:12px}
 <!-- إدارة الاشتراكات -->
 <div class="card">
 <h2>💳 إدارة الاشتراكات</h2>
-<p class="muted">إدارة الخطط التجريبية والمدفوعة لجميع الوكالات.</p>
+<p class="muted">
+تفعيل الاشتراكات المدفوعة يدويًا بعد استلام المبلغ عبر واتساب.
+</p>
 <div id="subscriptionsMessage" class="message"></div>
-
 <div class="table-wrap">
 <table>
 <thead>
@@ -160,11 +160,14 @@ body{padding:12px}
 <th>الحالة</th>
 <th>بداية التجربة</th>
 <th>نهاية التجربة</th>
+<th>بداية المدفوع</th>
+<th>نهاية المدفوع</th>
+<th>الأيام المتبقية</th>
 <th>الإجراءات</th>
 </tr>
 </thead>
 <tbody id="subscriptionsTable">
-<tr><td colspan="6">جاري تحميل الاشتراكات...</td></tr>
+<tr><td colspan="9">جاري تحميل الاشتراكات...</td></tr>
 </tbody>
 </table>
 </div>
@@ -238,6 +241,7 @@ if(status==="active")return "status-active";
 if(status==="pending")return "status-pending";
 if(status==="suspended")return "status-suspended";
 if(status==="trial")return "status-trial";
+if(status==="expired")return "status-expired";
 return "";
 }
 
@@ -352,6 +356,7 @@ setTimeout(showLogin,1800);
 async function loadDashboard(){
 clearMessage("dashboardMessage");
 clearMessage("agenciesMessage");
+clearMessage("subscriptionsMessage");
 
 const tables=[
 {table:"agencies",element:"agenciesCount"},
@@ -470,7 +475,7 @@ async function loadSubscriptions(){
 clearMessage("subscriptionsMessage");
 
 const tbody=document.getElementById("subscriptionsTable");
-tbody.innerHTML='<tr><td colspan="6">جاري تحميل الاشتراكات...</td></tr>';
+tbody.innerHTML='<tr><td colspan="9">جاري تحميل الاشتراكات...</td></tr>';
 
 const {data,error}=await client
 .from("subscriptions")
@@ -481,12 +486,14 @@ plan,
 status,
 trial_starts_at,
 trial_ends_at,
+paid_starts_at,
+paid_ends_at,
 agencies(name)
 `)
 .order("trial_starts_at",{ascending:false});
 
 if(error){
-tbody.innerHTML='<tr><td colspan="6">تعذر تحميل الاشتراكات</td></tr>';
+tbody.innerHTML='<tr><td colspan="9">تعذر تحميل الاشتراكات</td></tr>';
 showMessage("subscriptionsMessage",
 "خطأ في تحميل الاشتراكات: "+error.message,"error");
 return;
@@ -495,9 +502,11 @@ return;
 tbody.innerHTML="";
 
 if(!data||data.length===0){
-tbody.innerHTML='<tr><td colspan="6">لا توجد اشتراكات مسجلة.</td></tr>';
+tbody.innerHTML='<tr><td colspan="9">لا توجد اشتراكات مسجلة.</td></tr>';
 return;
 }
+
+const now=new Date();
 
 data.forEach(sub=>{
 const tr=document.createElement("tr");
@@ -508,44 +517,71 @@ agency.textContent=sub.agencies?.name||"وكالة بدون اسم";
 const plan=document.createElement("td");
 plan.textContent=sub.plan||"—";
 
+const paidEnd=sub.paid_ends_at?new Date(sub.paid_ends_at):null;
+
+let currentStatus=sub.status||"—";
+if(sub.plan==="paid" && paidEnd && paidEnd<=now && currentStatus==="active"){
+currentStatus="expired";
+}
+
 const status=document.createElement("td");
-status.textContent=sub.status||"—";
-status.className="status "+statusClass(sub.status);
+status.textContent=currentStatus==="expired"?"منتهي":currentStatus;
+status.className="status "+statusClass(currentStatus);
 
-const start=document.createElement("td");
-start.textContent=formatDate(sub.trial_starts_at);
+const trialStart=document.createElement("td");
+trialStart.textContent=formatDate(sub.trial_starts_at);
 
-const end=document.createElement("td");
-end.textContent=formatDate(sub.trial_ends_at);
+const trialEnd=document.createElement("td");
+trialEnd.textContent=formatDate(sub.trial_ends_at);
+
+const paidStart=document.createElement("td");
+paidStart.textContent=formatDate(sub.paid_starts_at);
+
+const paidEndCell=document.createElement("td");
+paidEndCell.textContent=formatDate(sub.paid_ends_at);
+
+const remaining=document.createElement("td");
+
+if(sub.plan==="paid" && paidEnd){
+const days=Math.ceil((paidEnd-now)/(1000*60*60*24));
+remaining.textContent=days>0?days+" يوم":"منتهي";
+}else if(sub.plan==="trial" && sub.trial_ends_at){
+const days=Math.ceil((new Date(sub.trial_ends_at)-now)/(1000*60*60*24));
+remaining.textContent=days>0?days+" يوم تجربة":"التجربة منتهية";
+}else{
+remaining.textContent="—";
+}
 
 const actions=document.createElement("td");
 actions.className="actions";
 
-// زر تمديد التجربة
+// تمديد التجربة
 const extend=document.createElement("button");
 extend.textContent="تمديد 7 أيام";
 extend.className="activate";
 extend.onclick=()=>extendTrial(sub.id,sub.trial_ends_at,extend);
 
-// زر الاشتراك المدفوع
+// اشتراك مدفوع
 const paid=document.createElement("button");
 paid.textContent="اشتراك مدفوع";
 paid.className="paid";
-paid.onclick=()=>changeSubscription(sub.id,{
-plan:"paid",
-status:"active"
-},"تحويل الاشتراك إلى مدفوع؟");
+paid.onclick=()=>activatePaidSubscription(sub.id);
 
-// زر إيقاف الاشتراك
+// إيقاف الاشتراك
 const stop=document.createElement("button");
 stop.textContent="إيقاف الاشتراك";
 stop.className="danger";
-stop.onclick=()=>changeSubscription(sub.id,{
-status:"suspended"
-},"إيقاف هذا الاشتراك؟");
+stop.onclick=()=>changeSubscription(
+sub.id,
+{status:"suspended"},
+"هل تريدين إيقاف هذا الاشتراك؟"
+);
 
 actions.append(extend,paid,stop);
-tr.append(agency,plan,status,start,end,actions);
+tr.append(
+agency,plan,status,trialStart,trialEnd,
+paidStart,paidEndCell,remaining,actions
+);
 tbody.appendChild(tr);
 });
 }
@@ -586,7 +622,61 @@ showMessage("subscriptionsMessage",
 await loadDashboard();
 }
 
-// تغيير حالة الاشتراك أو خطته
+// تفعيل اشتراك مدفوع يدويًا
+async function activatePaidSubscription(id){
+
+const choice=prompt(
+"اختاري مدة الاشتراك المدفوع بالأيام:\n\n"+
+"30 = شهر واحد\n"+
+"90 = ثلاثة أشهر\n"+
+"180 = ستة أشهر\n"+
+"365 = سنة كاملة\n\n"+
+"أدخلي عدد الأيام:"
+);
+
+if(choice===null)return;
+
+const days=Number(choice);
+
+if(![30,90,180,365].includes(days)){
+alert("المدة غير صحيحة. اختاري 30 أو 90 أو 180 أو 365.");
+return;
+}
+
+if(!confirm(
+"تأكيد تفعيل الاشتراك المدفوع لمدة "+days+
+" يومًا؟\n\nتأكدي أنك استلمت المبلغ من الوكالة."
+)){
+return;
+}
+
+const start=new Date();
+const end=new Date(start);
+end.setDate(end.getDate()+days);
+
+const {error}=await client
+.from("subscriptions")
+.update({
+plan:"paid",
+status:"active",
+paid_starts_at:start.toISOString(),
+paid_ends_at:end.toISOString()
+})
+.eq("id",id);
+
+if(error){
+showMessage("subscriptionsMessage",
+"تعذر تفعيل الاشتراك المدفوع: "+error.message,"error");
+return;
+}
+
+showMessage("subscriptionsMessage",
+"تم تفعيل الاشتراك المدفوع لمدة "+days+" يومًا بنجاح.","success");
+
+await loadDashboard();
+}
+
+// تغيير حالة الاشتراك
 async function changeSubscription(id,changes,confirmation){
 if(!confirm(confirmation))return;
 
