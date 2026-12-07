@@ -10,241 +10,419 @@
 *{box-sizing:border-box}
 body{
   margin:0;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
   font-family:Arial,sans-serif;
   background:#101827;
-  color:white;
+  color:#fff;
+  padding:20px;
 }
-.container{
-  width:100%;
-  max-width:420px;
-  background:#1c293b;
-  padding:30px 24px;
-  border-radius:18px;
-  box-shadow:0 10px 35px #0005;
+.container{max-width:1100px;margin:30px auto}
+.card{
+  background:#1d293b;
+  padding:24px;
+  border-radius:16px;
+  margin-bottom:18px;
+  border:1px solid #34445b;
 }
-.logo{text-align:center;font-size:45px}
-h1{text-align:center;color:#55d6be;font-size:24px}
-.subtitle{text-align:center;color:#bdc8d6}
+.login-card{max-width:430px;margin:50px auto}
+h1,h2,h3{margin-top:0}
+h1{font-size:25px}
 input{
-  width:100%;
-  padding:14px;
-  margin:9px 0;
-  border:1px solid #40516a;
-  border-radius:9px;
-  background:#101827;
-  color:white;
-  font-size:16px;
+  width:100%;padding:14px;margin:9px 0;
+  border:1px solid #40516a;border-radius:9px;
+  background:#111c2d;color:white;font-size:16px;
 }
 button{
-  width:100%;
-  padding:14px;
-  margin-top:12px;
-  border:0;
-  border-radius:9px;
-  background:#20b99b;
-  color:#10251f;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
+  border:0;padding:13px 18px;border-radius:9px;
+  cursor:pointer;font-size:15px;font-weight:bold;
+  background:#3985f6;color:white;margin:5px 0;
 }
-.secondary{
-  background:transparent;
-  color:#55d6be;
-  border:1px solid #55d6be;
+button:hover{opacity:.9}
+.secondary{background:#34445b}
+.danger{background:#b83242}
+a{color:#77b5ff;cursor:pointer}
+.message{padding:12px;border-radius:8px;margin:12px 0;display:none;line-height:1.6}
+.error{background:#642d38;color:#ffd9df}
+.success{background:#20543e;color:#d5ffe7}
+.info{background:#263e5d;color:#d8eaff}
+.hidden{display:none!important}
+.header{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
 }
-.hidden{display:none}
-#message{
-  text-align:center;
-  line-height:1.7;
-  overflow-wrap:anywhere;
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;margin:18px 0;
 }
-.small{text-align:center;color:#bdc8d6;font-size:13px}
+.stat{
+  background:#26364d;padding:20px;border-radius:12px;
+  border:1px solid #40516a;
+}
+.stat small{color:#b7c7dc}
+.number{font-size:30px;font-weight:bold;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:13px;text-align:right;border-bottom:1px solid #40516a}
+th{color:#a9c9f5}
+.table-wrap{overflow-x:auto}
+.status{padding:5px 9px;border-radius:7px;background:#34445b}
+.muted{color:#b8c5d7;line-height:1.7}
+@media(max-width:500px){
+ body{padding:12px}
+ .card{padding:17px}
+ .login-card{margin:25px auto}
+}
 </style>
 </head>
 <body>
-
 <div class="container">
-  <div class="logo">🏆</div>
+
+<!-- تسجيل الدخول -->
+<section id="loginSection" class="card login-card">
   <h1>CHALLENGE MANAGER</h1>
-  <p class="subtitle">منصة إدارة تحديات الوكالات</p>
+  <p class="muted">تسجيل الدخول إلى حسابك</p>
+  <div id="loginMessage" class="message"></div>
+  <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+  <input id="loginPassword" type="password" placeholder="كلمة المرور">
+  <button style="width:100%" onclick="login()">تسجيل الدخول</button>
+  <p><a onclick="showForgot()">نسيت كلمة المرور؟</a></p>
+</section>
 
-  <section id="loginSection">
-    <input id="email" type="email"
-      placeholder="البريد الإلكتروني" autocomplete="email">
+<!-- استعادة كلمة المرور -->
+<section id="forgotSection" class="card login-card hidden">
+  <h2>استعادة كلمة المرور</h2>
+  <div id="forgotMessage" class="message"></div>
+  <input id="forgotEmail" type="email" placeholder="البريد الإلكتروني">
+  <button style="width:100%" onclick="sendReset()">إرسال رابط الاستعادة</button>
+  <p><a onclick="showLogin()">العودة لتسجيل الدخول</a></p>
+</section>
 
-    <input id="password" type="password"
-      placeholder="كلمة المرور" autocomplete="current-password">
+<!-- كلمة المرور الجديدة -->
+<section id="newPasswordSection" class="card login-card hidden">
+  <h2>تعيين كلمة مرور جديدة</h2>
+  <div id="passwordMessage" class="message"></div>
+  <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
+  <input id="confirmPassword" type="password" placeholder="تأكيد كلمة المرور">
+  <button style="width:100%" onclick="saveNewPassword()">حفظ كلمة المرور</button>
+</section>
 
-    <button id="loginBtn" onclick="login()">تسجيل الدخول</button>
+<!-- لوحة التحكم -->
+<section id="dashboardSection" class="hidden">
+  <div class="card">
+    <div class="header">
+      <div>
+        <h1>لوحة مدير المنصة</h1>
+        <p class="muted">CHALLENGE MANAGER - إدارة المنصة</p>
+      </div>
+      <button class="danger" onclick="logout()">تسجيل الخروج</button>
+    </div>
+    <div id="dashboardMessage" class="message"></div>
+    <p id="adminName" class="muted"></p>
+    <button class="secondary" onclick="loadDashboard()">تحديث البيانات</button>
+  </div>
 
-    <button class="secondary" onclick="showForgot()">
-      نسيت كلمة المرور؟
-    </button>
-  </section>
+  <div class="stats">
+    <div class="stat">
+      <small>عدد الوكالات</small>
+      <div class="number" id="agenciesCount">—</div>
+    </div>
+    <div class="stat">
+      <small>عدد التحديات</small>
+      <div class="number" id="challengesCount">—</div>
+    </div>
+    <div class="stat">
+      <small>الاشتراكات</small>
+      <div class="number" id="subscriptionsCount">—</div>
+    </div>
+    <div class="stat">
+      <small>مجموعات Telegram</small>
+      <div class="number" id="groupsCount">—</div>
+    </div>
+  </div>
 
-  <section id="forgotSection" class="hidden">
-    <h3>استعادة كلمة المرور</h3>
-    <p class="small">أدخلي بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
-    <input id="resetEmail" type="email"
-      placeholder="البريد الإلكتروني">
-    <button onclick="sendReset()">إرسال رابط الاستعادة</button>
-    <button class="secondary" onclick="showLogin()">العودة للدخول</button>
-  </section>
+  <div class="card">
+    <h2>الوكالات المسجلة</h2>
+    <p class="muted">قائمة الوكالات وحالة كل وكالة.</p>
+    <div id="agenciesMessage" class="message"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الوكالة</th>
+            <th>الحالة</th>
+            <th>تاريخ التسجيل</th>
+          </tr>
+        </thead>
+        <tbody id="agenciesTable">
+          <tr><td colspan="3">جاري تحميل البيانات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-  <section id="newPasswordSection" class="hidden">
-    <h3>إنشاء كلمة مرور جديدة</h3>
-    <input id="newPassword" type="password"
-      placeholder="كلمة المرور الجديدة">
-    <input id="confirmPassword" type="password"
-      placeholder="تأكيد كلمة المرور">
-    <button onclick="saveNewPassword()">حفظ كلمة المرور</button>
-  </section>
-
-  <p id="message"></p>
 </div>
 
 <script>
-const SUPABASE_URL =
-  "https://fdrxqnqhvdlinoqarjix.supabase.co";
+const SUPABASE_URL = "https://fdrxqnqhvdlinoqarjix.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
+// ضعي هنا نفس Publishable key الموجود في ملفك الحالي
+const SUPABASE_KEY = "ضعي_هنا_مفتاح_Publishable_الحالي";
 
-const SITE_URL =
-  "https://samah199.github.io/challenge-manager/";
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const client = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const sections = [
+  "loginSection",
+  "forgotSection",
+  "newPasswordSection",
+  "dashboardSection"
+];
 
-const loginSection = document.getElementById("loginSection");
-const forgotSection = document.getElementById("forgotSection");
-const newPasswordSection = document.getElementById("newPasswordSection");
-const message = document.getElementById("message");
-
-function showMessage(text, success=false) {
-  message.style.color = success ? "#55d6be" : "#ff8585";
-  message.textContent = text;
+function hideSections(){
+  sections.forEach(id=>{
+    document.getElementById(id).classList.add("hidden");
+  });
 }
 
-function hideSections() {
-  loginSection.classList.add("hidden");
-  forgotSection.classList.add("hidden");
-  newPasswordSection.classList.add("hidden");
+function showMessage(id,text,type="info"){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.className="message "+type;
+  el.style.display="block";
 }
 
-function showLogin() {
+function clearMessage(id){
+  const el=document.getElementById(id);
+  el.style.display="none";
+  el.textContent="";
+}
+
+function showLogin(){
   hideSections();
-  loginSection.classList.remove("hidden");
-  showMessage("");
+  document.getElementById("loginSection").classList.remove("hidden");
 }
 
-function showForgot() {
+function showForgot(){
   hideSections();
-  forgotSection.classList.remove("hidden");
-  document.getElementById("resetEmail").value =
-    document.getElementById("email").value;
-  showMessage("");
+  document.getElementById("forgotSection").classList.remove("hidden");
 }
 
-function showNewPassword() {
+function showNewPassword(){
   hideSections();
-  newPasswordSection.classList.remove("hidden");
-  showMessage("أدخلي كلمة المرور الجديدة.");
+  document.getElementById("newPasswordSection").classList.remove("hidden");
 }
 
-async function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+function showDashboard(){
+  hideSections();
+  document.getElementById("dashboardSection").classList.remove("hidden");
+}
 
-  if (!email || !password) {
-    return showMessage("أدخلي البريد الإلكتروني وكلمة المرور.");
+async function login(){
+  clearMessage("loginMessage");
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+
+  if(!email || !password){
+    showMessage("loginMessage","أدخلي البريد الإلكتروني وكلمة المرور","error");
+    return;
   }
 
-  const btn = document.getElementById("loginBtn");
-  btn.disabled = true;
-  showMessage("جارٍ تسجيل الدخول...", true);
-
-  try {
-    const {data, error} = await client.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    showMessage("تم تسجيل الدخول بنجاح: " + data.user.email, true);
-  } catch(error) {
-    showMessage("خطأ: " + error.message);
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function sendReset() {
-  const email = document.getElementById("resetEmail").value.trim();
-
-  if (!email) {
-    return showMessage("أدخلي البريد الإلكتروني.");
-  }
-
-  showMessage("جارٍ إرسال رابط الاستعادة...", true);
-
-  const {error} = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: SITE_URL
+  const {data,error}=await client.auth.signInWithPassword({
+    email,password
   });
 
-  if (error) {
-    return showMessage("خطأ: " + error.message);
+  if(error){
+    showMessage("loginMessage",error.message,"error");
+    return;
   }
 
-  showMessage("تم إرسال رابط الاستعادة. افتحي بريدك الإلكتروني.", true);
+  await checkUser(data.user);
 }
 
-async function saveNewPassword() {
-  const password = document.getElementById("newPassword").value;
-  const confirm = document.getElementById("confirmPassword").value;
-
-  if (password.length < 8) {
-    return showMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+async function checkUser(user){
+  if(!user){
+    showLogin();
+    return;
   }
 
-  if (password !== confirm) {
-    return showMessage("كلمتا المرور غير متطابقتين.");
+  const {data,error}=await client
+    .from("profiles")
+    .select("role,full_name")
+    .eq("id",user.id)
+    .single();
+
+  if(error){
+    showLogin();
+    showMessage(
+      "loginMessage",
+      "تم تسجيل الدخول، لكن تعذر قراءة بيانات الحساب من profiles. تحققي من صلاحيات RLS. التفاصيل: "+error.message,
+      "error"
+    );
+    return;
   }
 
-  showMessage("جارٍ حفظ كلمة المرور...", true);
+  if(data.role!=="platform_admin"){
+    showLogin();
+    showMessage(
+      "loginMessage",
+      "هذا الحساب ليس مدير المنصة. الدور الحالي: "+(data.role||"غير محدد"),
+      "error"
+    );
+    return;
+  }
 
-  const {error} = await client.auth.updateUser({
-    password: password
+  document.getElementById("adminName").textContent=
+    "مرحباً بك، "+(data.full_name||"مديرة المنصة");
+
+  showDashboard();
+  await loadDashboard();
+}
+
+async function sendReset(){
+  clearMessage("forgotMessage");
+  const email=document.getElementById("forgotEmail").value.trim();
+
+  if(!email){
+    showMessage("forgotMessage","أدخلي البريد الإلكتروني","error");
+    return;
+  }
+
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://samah199.github.io/challenge-manager/"
   });
 
-  if (error) {
-    return showMessage("تعذر تغيير كلمة المرور: " + error.message);
+  if(error){
+    showMessage("forgotMessage",error.message,"error");
+  }else{
+    showMessage("forgotMessage","تم إرسال رابط الاستعادة. تفقدي بريدك الإلكتروني.","success");
+  }
+}
+
+async function saveNewPassword(){
+  clearMessage("passwordMessage");
+  const p1=document.getElementById("newPassword").value;
+  const p2=document.getElementById("confirmPassword").value;
+
+  if(p1.length<8){
+    showMessage("passwordMessage","كلمة المرور يجب أن تكون 8 أحرف على الأقل","error");
+    return;
   }
 
+  if(p1!==p2){
+    showMessage("passwordMessage","كلمتا المرور غير متطابقتين","error");
+    return;
+  }
+
+  const {error}=await client.auth.updateUser({password:p1});
+
+  if(error){
+    showMessage("passwordMessage",error.message,"error");
+    return;
+  }
+
+  showMessage("passwordMessage","تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.","success");
   await client.auth.signOut();
-
-  document.getElementById("password").value = "";
-  showLogin();
-  showMessage("تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.", true);
+  setTimeout(showLogin,1800);
 }
 
-client.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
+async function loadDashboard(){
+  clearMessage("dashboardMessage");
+  clearMessage("agenciesMessage");
+
+  const tables=[
+    {table:"agencies",element:"agenciesCount"},
+    {table:"challenges",element:"challengesCount"},
+    {table:"subscriptions",element:"subscriptionsCount"},
+    {table:"telegram_groups",element:"groupsCount"}
+  ];
+
+  let failed=[];
+
+  for(const item of tables){
+    const {count,error}=await client
+      .from(item.table)
+      .select("*",{count:"exact",head:true});
+
+    if(error){
+      document.getElementById(item.element).textContent="—";
+      failed.push(item.table+": "+error.message);
+    }else{
+      document.getElementById(item.element).textContent=count??0;
+    }
+  }
+
+  const {data,error}=await client
+    .from("agencies")
+    .select("name,status,created_at")
+    .order("created_at",{ascending:false});
+
+  const tbody=document.getElementById("agenciesTable");
+  tbody.innerHTML="";
+
+  if(error){
+    tbody.innerHTML='<tr><td colspan="3">تعذر تحميل الوكالات</td></tr>';
+    showMessage("agenciesMessage",
+      "تعذر قراءة جدول agencies: "+error.message,"error");
+    failed.push("agencies list: "+error.message);
+  }else if(!data || data.length===0){
+    tbody.innerHTML='<tr><td colspan="3">لا توجد وكالات ظاهرة أو لا توجد سجلات.</td></tr>';
+  }else{
+    data.forEach(agency=>{
+      const tr=document.createElement("tr");
+
+      const name=document.createElement("td");
+      name.textContent=agency.name||"بدون اسم";
+
+      const status=document.createElement("td");
+      status.textContent=agency.status||"غير محدد";
+      status.className="status";
+
+      const date=document.createElement("td");
+      date.textContent=agency.created_at
+        ?new Date(agency.created_at).toLocaleDateString("ar-DZ")
+        :"—";
+
+      tr.append(name,status,date);
+      tbody.appendChild(tr);
+    });
+  }
+
+  if(failed.length){
+    showMessage("dashboardMessage",
+      "بعض البيانات لم تُحمّل. قد تكون سياسات RLS تمنع القراءة. التفاصيل: "+failed.join(" | "),
+      "error");
+  }else{
+    showMessage("dashboardMessage","تم تحديث بيانات اللوحة.","success");
+  }
+}
+
+async function logout(){
+  await client.auth.signOut();
+  showLogin();
+}
+
+client.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
     showNewPassword();
   }
 });
 
-if (window.location.hash.includes("type=recovery")) {
-  showNewPassword();
-}
-</script>
+async function init(){
+  if(location.hash.includes("type=recovery")){
+    showNewPassword();
+    return;
+  }
 
+  const {data,error}=await client.auth.getSession();
+
+  if(error || !data.session){
+    showLogin();
+    return;
+  }
+
+  await checkUser(data.session.user);
+}
+
+init();
+</script>
 </body>
 </html>
