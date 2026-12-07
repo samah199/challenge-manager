@@ -195,7 +195,7 @@ if(status==="pending")return "status-pending";
 if(status==="suspended")return "status-suspended";
 if(status==="trial")return "status-trial";
 if(status==="expired")return "status-expired";
-if(status==="canceled")return "status-canceled";
+if(status==="cancelled")return "status-canceled";
 return "";
 }
 
@@ -204,7 +204,7 @@ const labels={
 active:"نشط",
 trial:"تجريبي",
 expired:"منتهي",
-canceled:"ملغى",
+cancelled:"ملغى",
 suspended:"موقوف"
 };
 return labels[status]||status||"—";
@@ -481,10 +481,10 @@ renew.onclick=()=>renewPaidSubscription(sub.id,sub.paid_starts_at,sub.paid_ends_
 const cancel=document.createElement("button");
 cancel.textContent="إلغاء الاشتراك";
 cancel.className="danger";
-cancel.disabled=currentStatus==="canceled";
+cancel.disabled=currentStatus==="cancelled";
 cancel.onclick=()=>changeSubscription(
 sub.id,
-{status:"canceled"},
+{status:"cancelled"},
 "هل تريدين إلغاء هذا الاشتراك نهائياً؟"
 );
 
@@ -600,7 +600,7 @@ return;
 }
 
 showMessage("subscriptionsMessage",
-changes.status==="canceled"?"تم إلغاء الاشتراك بنجاح.":"تم تحديث الاشتراك بنجاح.",
+changes.status==="cancelled"?"تم إلغاء الاشتراك بنجاح.":"تم تحديث الاشتراك بنجاح.",
 "success");
 
 await loadDashboard();
