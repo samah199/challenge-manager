@@ -6,22 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CHALLENGE MANAGER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff;padding:20px}
-.container{max-width:1100px;margin:30px auto}
+.container{max-width:1200px;margin:30px auto}
 .card{background:#1d293b;padding:24px;border-radius:16px;margin-bottom:18px;border:1px solid #34445b}
 .login-card{max-width:430px;margin:50px auto}
 h1,h2,h3{margin-top:0}
 h1{font-size:25px}
 input{width:100%;padding:14px;margin:9px 0;border:1px solid #40516a;border-radius:9px;background:#111c2d;color:white;font-size:16px}
-button{border:0;padding:12px 17px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:bold;background:#3985f6;color:white;margin:4px}
+button{border:0;padding:12px 15px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:bold;background:#3985f6;color:white;margin:4px}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#34445b}
 .danger{background:#b83242}
 .activate{background:#159b72}
+.paid{background:#1779bd}
 a{color:#77b5ff;cursor:pointer}
-.message{padding:12px;border-radius:8px;margin:12px 0;display:none;line-height:1.6;overflow-wrap:anywhere}
+.message{padding:12px;border-radius:8px;margin:12px 0;display:none;line-height:1.7;overflow-wrap:anywhere}
 .error{background:#642d38;color:#ffd9df}
 .success{background:#20543e;color:#d5ffe7}
 .info{background:#263e5d;color:#d8eaff}
@@ -31,21 +33,30 @@ a{color:#77b5ff;cursor:pointer}
 .stat{background:#26364d;padding:20px;border-radius:12px;border:1px solid #40516a}
 .stat small{color:#b7c7dc}
 .number{font-size:30px;font-weight:bold;margin-top:12px}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:13px;text-align:right;border-bottom:1px solid #40516a}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:13px;text-align:right;border-bottom:1px solid #40516a;vertical-align:middle}
 th{color:#a9c9f5}
 .table-wrap{overflow-x:auto}
 .status{padding:6px 10px;border-radius:7px;background:#34445b;display:inline-block}
 .status-active{background:#20543e;color:#d5ffe7}
 .status-pending{background:#66501e;color:#ffe8a3}
 .status-suspended{background:#642d38;color:#ffd9df}
+.status-trial{background:#66501e;color:#ffe8a3}
 .muted{color:#b8c5d7;line-height:1.7}
-@media(max-width:500px){body{padding:12px}.card{padding:17px}.login-card{margin:25px auto}}
+.actions{min-width:210px}
+.actions button{margin:3px}
+@media(max-width:500px){
+body{padding:12px}
+.card{padding:17px}
+.login-card{margin:25px auto}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
 
+<!-- تسجيل الدخول -->
 <section id="loginSection" class="card login-card">
 <h1>🏆 CHALLENGE MANAGER</h1>
 <p class="muted">تسجيل الدخول إلى حسابك</p>
@@ -56,6 +67,7 @@ th{color:#a9c9f5}
 <p><a onclick="showForgot()">نسيت كلمة المرور؟</a></p>
 </section>
 
+<!-- استعادة كلمة المرور -->
 <section id="forgotSection" class="card login-card hidden">
 <h2>استعادة كلمة المرور</h2>
 <div id="forgotMessage" class="message"></div>
@@ -64,6 +76,7 @@ th{color:#a9c9f5}
 <p><a onclick="showLogin()">العودة لتسجيل الدخول</a></p>
 </section>
 
+<!-- كلمة المرور الجديدة -->
 <section id="newPasswordSection" class="card login-card hidden">
 <h2>تعيين كلمة مرور جديدة</h2>
 <div id="passwordMessage" class="message"></div>
@@ -72,6 +85,7 @@ th{color:#a9c9f5}
 <button style="width:100%" onclick="saveNewPassword()">حفظ كلمة المرور</button>
 </section>
 
+<!-- لوحة التحكم -->
 <section id="dashboardSection" class="hidden">
 
 <div class="card">
@@ -82,22 +96,38 @@ th{color:#a9c9f5}
 </div>
 <button class="danger" onclick="logout()">تسجيل الخروج</button>
 </div>
+
 <div id="dashboardMessage" class="message"></div>
 <p id="adminName" class="muted"></p>
 <button class="secondary" onclick="loadDashboard()">تحديث البيانات</button>
 </div>
 
+<!-- الإحصائيات -->
 <div class="stats">
-<div class="stat"><small>عدد الوكالات</small><div class="number" id="agenciesCount">—</div></div>
-<div class="stat"><small>عدد التحديات</small><div class="number" id="challengesCount">—</div></div>
-<div class="stat"><small>الاشتراكات</small><div class="number" id="subscriptionsCount">—</div></div>
-<div class="stat"><small>مجموعات Telegram</small><div class="number" id="groupsCount">—</div></div>
+<div class="stat">
+<small>عدد الوكالات</small>
+<div class="number" id="agenciesCount">—</div>
+</div>
+<div class="stat">
+<small>عدد التحديات</small>
+<div class="number" id="challengesCount">—</div>
+</div>
+<div class="stat">
+<small>الاشتراكات</small>
+<div class="number" id="subscriptionsCount">—</div>
+</div>
+<div class="stat">
+<small>مجموعات Telegram</small>
+<div class="number" id="groupsCount">—</div>
+</div>
 </div>
 
+<!-- إدارة الوكالات -->
 <div class="card">
 <h2>إدارة الوكالات</h2>
 <p class="muted">يمكنك تفعيل الوكالات أو إيقافها من هنا.</p>
 <div id="agenciesMessage" class="message"></div>
+
 <div class="table-wrap">
 <table>
 <thead>
@@ -114,6 +144,32 @@ th{color:#a9c9f5}
 </table>
 </div>
 </div>
+
+<!-- إدارة الاشتراكات -->
+<div class="card">
+<h2>💳 إدارة الاشتراكات</h2>
+<p class="muted">إدارة الخطط التجريبية والمدفوعة لجميع الوكالات.</p>
+<div id="subscriptionsMessage" class="message"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>اسم الوكالة</th>
+<th>الخطة</th>
+<th>الحالة</th>
+<th>بداية التجربة</th>
+<th>نهاية التجربة</th>
+<th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="subscriptionsTable">
+<tr><td colspan="6">جاري تحميل الاشتراكات...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
 </section>
 </div>
 
@@ -124,10 +180,17 @@ const SITE_URL="https://samah199.github.io/challenge-manager/";
 
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const sections=["loginSection","forgotSection","newPasswordSection","dashboardSection"];
+const sections=[
+"loginSection",
+"forgotSection",
+"newPasswordSection",
+"dashboardSection"
+];
 
 function hideSections(){
-sections.forEach(id=>document.getElementById(id).classList.add("hidden"));
+sections.forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
 }
 
 function showMessage(id,text,type="info"){
@@ -165,6 +228,20 @@ hideSections();
 document.getElementById("dashboardSection").classList.remove("hidden");
 }
 
+function formatDate(value){
+if(!value)return "—";
+return new Date(value).toLocaleDateString("ar-DZ");
+}
+
+function statusClass(status){
+if(status==="active")return "status-active";
+if(status==="pending")return "status-pending";
+if(status==="suspended")return "status-suspended";
+if(status==="trial")return "status-trial";
+return "";
+}
+
+// تسجيل الدخول
 async function login(){
 clearMessage("loginMessage");
 
@@ -176,7 +253,9 @@ showMessage("loginMessage","أدخلي البريد الإلكتروني وكل�
 return;
 }
 
-const {data,error}=await client.auth.signInWithPassword({email,password});
+const {data,error}=await client.auth.signInWithPassword({
+email,password
+});
 
 if(error){
 showMessage("loginMessage",error.message,"error");
@@ -186,8 +265,12 @@ return;
 await checkUser(data.user);
 }
 
+// التحقق من المدير
 async function checkUser(user){
-if(!user){showLogin();return;}
+if(!user){
+showLogin();
+return;
+}
 
 const {data,error}=await client
 .from("profiles")
@@ -214,8 +297,10 @@ showDashboard();
 await loadDashboard();
 }
 
+// استعادة كلمة المرور
 async function sendReset(){
 clearMessage("forgotMessage");
+
 const email=document.getElementById("forgotEmail").value.trim();
 
 if(!email){
@@ -234,6 +319,7 @@ showMessage("forgotMessage","تم إرسال رابط الاستعادة إلى 
 }
 }
 
+// حفظ كلمة المرور الجديدة
 async function saveNewPassword(){
 clearMessage("passwordMessage");
 
@@ -262,7 +348,7 @@ await client.auth.signOut();
 setTimeout(showLogin,1800);
 }
 
-// تحميل الإحصائيات والوكالات
+// تحميل الإحصائيات والوكالات والاشتراكات
 async function loadDashboard(){
 clearMessage("dashboardMessage");
 clearMessage("agenciesMessage");
@@ -289,6 +375,7 @@ document.getElementById(item.element).textContent=count??0;
 }
 }
 
+// تحميل الوكالات
 const {data,error}=await client
 .from("agencies")
 .select("id,name,status,created_at")
@@ -313,19 +400,10 @@ name.textContent=agency.name||"بدون اسم";
 const status=document.createElement("td");
 const currentStatus=agency.status||"غير محدد";
 status.textContent=currentStatus;
-status.className="status";
-
-if(currentStatus==="active"){
-status.classList.add("status-active");
-}else if(currentStatus==="pending"){
-status.classList.add("status-pending");
-}else{
-status.classList.add("status-suspended");
-}
+status.className="status "+statusClass(currentStatus);
 
 const date=document.createElement("td");
-date.textContent=agency.created_at?
-new Date(agency.created_at).toLocaleDateString("ar-DZ"):"—";
+date.textContent=formatDate(agency.created_at);
 
 const action=document.createElement("td");
 const btn=document.createElement("button");
@@ -345,6 +423,9 @@ tr.append(name,status,date,action);
 tbody.appendChild(tr);
 });
 }
+
+// تحميل الاشتراكات
+await loadSubscriptions();
 
 if(failed.length){
 showMessage("dashboardMessage",
@@ -371,31 +452,175 @@ const {error}=await client
 .eq("id",agencyId);
 
 if(error){
-showMessage("agenciesMessage",
-"تعذر تغيير حالة الوكالة: "+error.message,"error");
+showMessage("agenciesMessage","تعذر تغيير حالة الوكالة: "+error.message,"error");
 button.disabled=false;
 button.textContent=newStatus==="active"?"تفعيل الوكالة":"إيقاف الوكالة";
 return;
 }
 
 showMessage("agenciesMessage",
-newStatus==="active"?"تم تفعيل الوكالة بنجاح.":"تم إيقاف الوكالة وإعادتها إلى pending.",
+newStatus==="active"?"تم تفعيل الوكالة بنجاح.":"تم إيقاف الوكالة.",
 "success");
 
 await loadDashboard();
 }
 
+// تحميل الاشتراكات
+async function loadSubscriptions(){
+clearMessage("subscriptionsMessage");
+
+const tbody=document.getElementById("subscriptionsTable");
+tbody.innerHTML='<tr><td colspan="6">جاري تحميل الاشتراكات...</td></tr>';
+
+const {data,error}=await client
+.from("subscriptions")
+.select(`
+id,
+agency_id,
+plan,
+status,
+trial_starts_at,
+trial_ends_at,
+agencies(name)
+`)
+.order("trial_starts_at",{ascending:false});
+
+if(error){
+tbody.innerHTML='<tr><td colspan="6">تعذر تحميل الاشتراكات</td></tr>';
+showMessage("subscriptionsMessage",
+"خطأ في تحميل الاشتراكات: "+error.message,"error");
+return;
+}
+
+tbody.innerHTML="";
+
+if(!data||data.length===0){
+tbody.innerHTML='<tr><td colspan="6">لا توجد اشتراكات مسجلة.</td></tr>';
+return;
+}
+
+data.forEach(sub=>{
+const tr=document.createElement("tr");
+
+const agency=document.createElement("td");
+agency.textContent=sub.agencies?.name||"وكالة بدون اسم";
+
+const plan=document.createElement("td");
+plan.textContent=sub.plan||"—";
+
+const status=document.createElement("td");
+status.textContent=sub.status||"—";
+status.className="status "+statusClass(sub.status);
+
+const start=document.createElement("td");
+start.textContent=formatDate(sub.trial_starts_at);
+
+const end=document.createElement("td");
+end.textContent=formatDate(sub.trial_ends_at);
+
+const actions=document.createElement("td");
+actions.className="actions";
+
+// زر تمديد التجربة
+const extend=document.createElement("button");
+extend.textContent="تمديد 7 أيام";
+extend.className="activate";
+extend.onclick=()=>extendTrial(sub.id,sub.trial_ends_at,extend);
+
+// زر الاشتراك المدفوع
+const paid=document.createElement("button");
+paid.textContent="اشتراك مدفوع";
+paid.className="paid";
+paid.onclick=()=>changeSubscription(sub.id,{
+plan:"paid",
+status:"active"
+},"تحويل الاشتراك إلى مدفوع؟");
+
+// زر إيقاف الاشتراك
+const stop=document.createElement("button");
+stop.textContent="إيقاف الاشتراك";
+stop.className="danger";
+stop.onclick=()=>changeSubscription(sub.id,{
+status:"suspended"
+},"إيقاف هذا الاشتراك؟");
+
+actions.append(extend,paid,stop);
+tr.append(agency,plan,status,start,end,actions);
+tbody.appendChild(tr);
+});
+}
+
+// تمديد التجربة 7 أيام
+async function extendTrial(id,currentEnd,button){
+if(!confirm("هل تريدين تمديد فترة التجربة 7 أيام؟"))return;
+
+button.disabled=true;
+button.textContent="جارٍ التمديد...";
+
+const oldDate=currentEnd?new Date(currentEnd):new Date();
+const now=new Date();
+const baseDate=oldDate>now?oldDate:now;
+
+baseDate.setDate(baseDate.getDate()+7);
+
+const {error}=await client
+.from("subscriptions")
+.update({
+plan:"trial",
+status:"trial",
+trial_ends_at:baseDate.toISOString()
+})
+.eq("id",id);
+
+if(error){
+showMessage("subscriptionsMessage",
+"تعذر تمديد التجربة: "+error.message,"error");
+button.disabled=false;
+button.textContent="تمديد 7 أيام";
+return;
+}
+
+showMessage("subscriptionsMessage",
+"تم تمديد التجربة 7 أيام بنجاح.","success");
+
+await loadDashboard();
+}
+
+// تغيير حالة الاشتراك أو خطته
+async function changeSubscription(id,changes,confirmation){
+if(!confirm(confirmation))return;
+
+const {error}=await client
+.from("subscriptions")
+.update(changes)
+.eq("id",id);
+
+if(error){
+showMessage("subscriptionsMessage",
+"تعذر تحديث الاشتراك: "+error.message,"error");
+return;
+}
+
+showMessage("subscriptionsMessage",
+"تم تحديث الاشتراك بنجاح.","success");
+
+await loadDashboard();
+}
+
+// تسجيل الخروج
 async function logout(){
 await client.auth.signOut();
 showLogin();
 }
 
+// متابعة استعادة كلمة المرور
 client.auth.onAuthStateChange((event,session)=>{
 if(event==="PASSWORD_RECOVERY"){
 showNewPassword();
 }
 });
 
+// التحقق من الجلسة عند فتح الصفحة
 async function init(){
 if(location.hash.includes("type=recovery")){
 showNewPassword();
