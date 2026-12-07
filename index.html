@@ -44,7 +44,7 @@ th{color:#a9c9f5}
 .status-trial{background:#66501e;color:#ffe8a3}
 .status-expired{background:#642d38;color:#ffd9df}
 .muted{color:#b8c5d7;line-height:1.7}
-.actions{min-width:210px}
+.actions{min-width:230px}
 .actions button{margin:3px}
 @media(max-width:500px){
 body{padding:12px}
@@ -148,7 +148,7 @@ body{padding:12px}
 <div class="card">
 <h2>💳 إدارة الاشتراكات</h2>
 <p class="muted">
-تفعيل الاشتراكات المدفوعة يدويًا بعد استلام المبلغ عبر واتساب.
+تفعيل الاشتراكات المدفوعة يدوياً بعد استلام المبلغ عبر واتساب.
 </p>
 <div id="subscriptionsMessage" class="message"></div>
 <div class="table-wrap">
@@ -243,6 +243,12 @@ if(status==="suspended")return "status-suspended";
 if(status==="trial")return "status-trial";
 if(status==="expired")return "status-expired";
 return "";
+}
+
+function remainingDays(endDate){
+if(!endDate)return null;
+const diff=new Date(endDate).getTime()-Date.now();
+return Math.ceil(diff/(1000*60*60*24));
 }
 
 // تسجيل الدخول
@@ -515,17 +521,21 @@ const agency=document.createElement("td");
 agency.textContent=sub.agencies?.name||"وكالة بدون اسم";
 
 const plan=document.createElement("td");
-plan.textContent=sub.plan||"—";
+plan.textContent=sub.plan==="monthly"?"مدفوع شهري":(sub.plan||"—");
 
 const paidEnd=sub.paid_ends_at?new Date(sub.paid_ends_at):null;
+const paidExpired=sub.plan==="monthly" && paidEnd && paidEnd<=now;
 
 let currentStatus=sub.status||"—";
-if(sub.plan==="paid" && paidEnd && paidEnd<=now && currentStatus==="active"){
+if(paidExpired && currentStatus==="active"){
 currentStatus="expired";
 }
 
 const status=document.createElement("td");
-status.textContent=currentStatus==="expired"?"منتهي":currentStatus;
+status.textContent=currentStatus==="expired"?"منتهي":
+currentStatus==="active"?"نشط":
+currentStatus==="suspended"?"موقوف":
+currentStatus==="trial"?"تجريبي":currentStatus;
 status.className="status "+statusClass(currentStatus);
 
 const trialStart=document.createElement("td");
@@ -542,11 +552,11 @@ paidEndCell.textContent=formatDate(sub.paid_ends_at);
 
 const remaining=document.createElement("td");
 
-if(sub.plan==="paid" && paidEnd){
-const days=Math.ceil((paidEnd-now)/(1000*60*60*24));
+if(sub.plan==="monthly" && paidEnd){
+const days=remainingDays(paidEnd);
 remaining.textContent=days>0?days+" يوم":"منتهي";
 }else if(sub.plan==="trial" && sub.trial_ends_at){
-const days=Math.ceil((new Date(sub.trial_ends_at)-now)/(1000*60*60*24));
+const days=remainingDays(sub.trial_ends_at);
 remaining.textContent=days>0?days+" يوم تجربة":"التجربة منتهية";
 }else{
 remaining.textContent="—";
@@ -561,11 +571,21 @@ extend.textContent="تمديد 7 أيام";
 extend.className="activate";
 extend.onclick=()=>extendTrial(sub.id,sub.trial_ends_at,extend);
 
-// اشتراك مدفوع
+// تفعيل الاشتراك المدفوع
 const paid=document.createElement("button");
 paid.textContent="اشتراك مدفوع";
 paid.className="paid";
 paid.onclick=()=>activatePaidSubscription(sub.id);
+
+// تجديد الاشتراك المدفوع 30 يوماً
+const renew=document.createElement("button");
+renew.textContent="تجديد 30 يوماً";
+renew.className="activate";
+renew.onclick=()=>renewPaidSubscription(
+sub.id,
+sub.paid_starts_at,
+sub.paid_ends_at
+);
 
 // إيقاف الاشتراك
 const stop=document.createElement("button");
@@ -577,11 +597,17 @@ sub.id,
 "هل تريدين إيقاف هذا الاشتراك؟"
 );
 
+if(sub.plan==="monthly"){
+actions.append(renew);
+}
+
 actions.append(extend,paid,stop);
+
 tr.append(
 agency,plan,status,trialStart,trialEnd,
 paidStart,paidEndCell,remaining,actions
 );
+
 tbody.appendChild(tr);
 });
 }
@@ -622,7 +648,7 @@ showMessage("subscriptionsMessage",
 await loadDashboard();
 }
 
-// تفعيل اشتراك مدفوع يدويًا
+// تفعيل اشتراك مدفوع يدوياً بعد الدفع
 async function activatePaidSubscription(id){
 
 const choice=prompt(
@@ -645,7 +671,7 @@ return;
 
 if(!confirm(
 "تأكيد تفعيل الاشتراك المدفوع لمدة "+days+
-" يومًا؟\n\nتأكدي أنك استلمت المبلغ من الوكالة."
+" يوماً؟\n\nتأكدي أنك استلمت المبلغ من الوكالة."
 )){
 return;
 }
@@ -657,7 +683,7 @@ end.setDate(end.getDate()+days);
 const {error}=await client
 .from("subscriptions")
 .update({
-plan:"paid",
+plan:"monthly",
 status:"active",
 paid_starts_at:start.toISOString(),
 paid_ends_at:end.toISOString()
@@ -671,7 +697,54 @@ return;
 }
 
 showMessage("subscriptionsMessage",
-"تم تفعيل الاشتراك المدفوع لمدة "+days+" يومًا بنجاح.","success");
+"تم تفعيل الاشتراك المدفوع لمدة "+days+" يوماً بنجاح.","success");
+
+await loadDashboard();
+}
+
+// تجديد الاشتراك المدفوع 30 يوماً
+async function renewPaidSubscription(id,currentStart,currentEnd){
+
+if(!confirm(
+"تأكيد تجديد الاشتراك لمدة 30 يوماً؟\n\n"+
+"تأكدي أنك استلمت المبلغ من الوكالة."
+)){
+return;
+}
+
+const now=new Date();
+const oldEnd=currentEnd?new Date(currentEnd):now;
+
+// إذا كان الاشتراك سارياً نضيف المدة إلى تاريخ انتهائه
+// وإذا انتهى نبدأ من اليوم
+const stillActive=oldEnd>now;
+const baseDate=stillActive?oldEnd:now;
+
+const newEnd=new Date(baseDate);
+newEnd.setDate(newEnd.getDate()+30);
+
+const newStart=stillActive && currentStart
+?currentStart
+:now.toISOString();
+
+const {error}=await client
+.from("subscriptions")
+.update({
+plan:"monthly",
+status:"active",
+paid_starts_at:newStart,
+paid_ends_at:newEnd.toISOString()
+})
+.eq("id",id);
+
+if(error){
+showMessage("subscriptionsMessage",
+"تعذر تجديد الاشتراك: "+error.message,"error");
+return;
+}
+
+showMessage("subscriptionsMessage",
+"تم تجديد الاشتراك 30 يوماً بنجاح.","success");
 
 await loadDashboard();
 }
