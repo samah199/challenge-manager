@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHALLENGE MANAGER - لوحة الوكالة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#0b1020;--panel:#141c30;--panel2:#1b2740;
+ --text:#f5f7ff;--muted:#9aa8c2;--gold:#e9b95b;
+ --blue:#648cff;--green:#37c995;--red:#fa7180;
+ --border:#293550;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#10182a;border-left:1px solid var(--border);
+ padding:22px 15px;position:fixed;right:0;top:0;bottom:0;overflow:auto;z-index:5}
+.brand{font-size:21px;font-weight:bold;color:var(--gold);margin:5px 8px 30px}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+.nav button{display:block;width:100%;text-align:right;background:transparent;
+ border:0;color:#c7d0e2;padding:14px;border-radius:10px;margin:5px 0}
+.nav button.active,.nav button:hover{background:#263452;color:var(--gold)}
+.main{margin-right:250px;width:calc(100% - 250px);padding:25px}
+.top{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:25px;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 18px}
+p{color:var(--muted);line-height:1.8}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;padding:20px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.stat{background:var(--panel2);border-radius:13px;padding:18px}
+.stat strong{display:block;font-size:26px;color:var(--gold);margin-top:10px}
+.stat span{color:var(--muted);font-size:13px}
+.section{display:none}
+.section.active{display:block}
+.row{display:flex;gap:15px;flex-wrap:wrap}
+.field{flex:1;min-width:190px;margin-bottom:15px}
+label{display:block;color:#cbd5e8;font-size:13px;margin-bottom:8px}
+input,select,textarea{width:100%;background:#0e1729;border:1px solid var(--border);
+ color:white;border-radius:9px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:12px 17px;font-weight:bold}
+.primary{background:var(--gold);color:#17130b}
+.secondary{background:#293956;color:white}
+.danger{background:#512632;color:#ffb5bd}
+.success{background:#174b3c;color:#a4f2d3}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.badge{padding:6px 10px;border-radius:20px;background:#253550;
+ color:#c8d7f4;font-size:12px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:13px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--gold);font-size:13px}
+.tablewrap{overflow:auto}
+.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.template{border:2px solid var(--border);padding:8px;border-radius:12px;
+ background:#0e1729;cursor:pointer}
+.template.selected{border-color:var(--gold)}
+.template-preview{aspect-ratio:1;display:flex;align-items:center;
+ justify-content:center;text-align:center;border-radius:8px;
+ padding:10px;font-weight:bold;line-height:1.8}
+.t1{background:linear-gradient(140deg,#17284b,#526da0)}
+.t2{background:linear-gradient(140deg,#481d35,#bd6277)}
+.t3{background:linear-gradient(140deg,#172d28,#6b9a73)}
+.poster-wrap{max-width:440px;margin:auto}
+#poster{width:100%;aspect-ratio:1;position:relative;overflow:hidden;
+ border-radius:15px;background:linear-gradient(145deg,#17284b,#526da0);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:20px;background-size:cover;background-position:center}
+#poster.custom{background-size:cover}
+#poster .shade{position:absolute;inset:0;background:#0005}
+#posterContent{position:relative;z-index:1;width:100%;text-shadow:0 2px 5px #000}
+#poster h2{font-size:25px;color:#fff;margin:8px}
+#poster p{color:white;margin:5px;font-size:13px}
+#posterLogo{width:65px;height:65px;object-fit:contain;margin-bottom:8px}
+#posterImage{max-width:90px;max-height:90px;object-fit:cover;border-radius:10px}
+.login{max-width:420px;margin:10vh auto;padding:25px}
+.hidden{display:none!important}
+.notice{background:#302b1d;color:#f7d78e;padding:13px;border-radius:10px;
+ line-height:1.8;font-size:13px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.preview-files{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){
+ .sidebar{width:75px;padding:15px 7px}
+ .brand{font-size:0;text-align:center;margin:10px 0 25px}
+ .brand:first-letter{font-size:23px}
+ .brand small{display:none}
+ .nav button{font-size:0;text-align:center;padding:14px 4px}
+ .nav button::first-letter{font-size:19px}
+ .main{margin-right:75px;width:calc(100% - 75px);padding:15px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+ .grid{grid-template-columns:1fr 1fr;gap:8px}
+ .stat{padding:13px}
+ .stat strong{font-size:21px}
+ .templates{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:14px}
+ h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginBox" class="panel login">
+ <div class="brand">CHALLENGE MANAGER</div>
+ <h2>دخول الوكالة</h2>
+ <p>سجّلي الدخول إلى مساحة إدارة تحديات وكالتك.</p>
+ <div class="field">
+  <label>البريد الإلكتروني</label>
+  <input id="email" type="email" placeholder="Email">
+ </div>
+ <div class="field">
+  <label>كلمة المرور</label>
+  <input id="password" type="password" placeholder="Password">
+ </div>
+ <button class="btn primary" style="width:100%" onclick="login()">تسجيل الدخول</button>
+ <p id="loginMsg"></p>
+</div>
+
+<div id="app" class="app hidden">
+<aside class="sidebar">
+ <div class="brand">CM
+  <small>CHALLENGE MANAGER</small>
+ </div>
+ <nav class="nav">
+  <button class="active" onclick="showSection('dashboard',this)">🏠 الرئيسية</button>
+  <button onclick="showSection('create',this)">➕ إنشاء تحدٍ</button>
+  <button onclick="showSection('challenges',this)">📅 التحديات</button>
+  <button onclick="showSection('design',this)">🎨 تصميم الملصق</button>
+  <button onclick="showSection('analysis',this)">📊 تحليل المذيعين</button>
+  <button onclick="showSection('telegram',this)">✈️ Telegram</button>
+  <button onclick="showSection('settings',this)">⚙️ إعدادات الوكالة</button>
+ </nav>
+ <button class="btn danger" style="width:100%;margin-top:25px" onclick="logout()">تسجيل الخروج</button>
+</aside>
+
+<main class="main">
+ <header class="top">
+  <div>
+   <h1 id="pageTitle">لوحة الوكالة</h1>
+   <span class="muted">إدارة التحديات والمذيعين والملصقات</span>
+  </div>
+  <span class="badge" id="accountLabel">حساب الوكالة</span>
+ </header>
+
+ <section id="dashboard" class="section active">
+  <div class="grid">
+   <div class="stat"><span>إجمالي التحديات</span><strong id="totalCount">0</strong></div>
+   <div class="stat"><span>تحديات اليوم</span><strong id="todayCount">0</strong></div>
+   <div class="stat"><span>التحديات القادمة</span><strong id="upcomingCount">0</strong></div>
+   <div class="stat"><span>الملصقات المنشأة</span><strong id="posterCount">0</strong></div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+   <h2>مرحباً بك في CHALLENGE MANAGER</h2>
+   <p>من هنا يمكنك إنشاء تحديات المذيعين، تصميم الملصقات، ومتابعة المواعيد.</p>
+   <div class="actions">
+    <button class="btn primary" onclick="showSection('create')">إنشاء تحدٍ جديد</button>
+    <button class="btn secondary" onclick="showSection('challenges')">عرض التحديات</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>آخر التحديات</h2>
+   <div id="recentChallenges" class="empty">لا توجد تحديات حتى الآن.</div>
+  </div>
+ </section>
+
+ <section id="create" class="section">
+  <div class="panel">
+   <h2>إنشاء تحدٍ جديد</h2>
+   <div class="row">
+    <div class="field"><label>اسم الوكالة</label><input id="agencyName" placeholder="اسم الوكالة"></div>
+    <div class="field"><label>أيدي الوكالة</label><input id="agencyId" placeholder="Agency ID"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>اسم المذيع</label><input id="hostName" placeholder="اسم المذيع"></div>
+    <div class="field"><label>أيدي المذيع</label><input id="hostId" placeholder="ID المذيع"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>اسم الخصم</label><input id="opponentName" placeholder="اسم الخصم"></div>
+    <div class="field"><label>أيدي الخصم (اختياري)</label><input id="opponentId" placeholder="ID الخصم"></div>
+   </div>
+   <div class="row">
+    <div class="field"><label>تاريخ التحدي</label><input id="challengeDate" type="date"></div>
+    <div class="field"><label>وقت التحدي</label><input id="challengeTime" type="time"></div>
+   </div>
+   <div class="field">
+    <label>رابط صفحة المذيع</label>
+    <input id="hostLink" type="url" placeholder="https://...">
+   </div>
+   <div class="field">
+    <label>صورة التحدي</label>
+    <input id="challengeImage" type="file" accept="image/*" onchange="previewChallengeImage(event)">
+   </div>
+   <div class="actions">
+    <button class="btn primary" onclick="createChallenge()">إنشاء التحدي ومعاينة الملصق</button>
+   </div>
+   <p id="createMsg"></p>
+  </div>
+ </section>
+
+ <section id="design" class="section">
+  <div class="panel">
+   <h2>تصميم الملصق</h2>
+   <p>اختاري قالباً، أو ارفعي قالب الوكالة الخاص.</p>
+   <div class="templates">
+    <div class="template selected" onclick="selectTemplate(1,this)">
+     <div class="template-preview t1">CHALLENGE<br>VS<br>LIVE</div>
+     <small>القالب الأزرق</small>
+    </div>
+    <div class="template" onclick="selectTemplate(2,this)">
+     <div class="template-preview t2">BATTLE<br>VS<br>LIVE</div>
+     <small>القالب الوردي</small>
+    </div>
+    <div class="template" onclick="selectTemplate(3,this)">
+     <div class="template-preview t3">LIVE<br>CHALLENGE<br>VS</div>
+     <small>القالب الأخضر</small>
+    </div>
+   </div>
+   <div class="row" style="margin-top:20px">
+    <div class="field">
+     <label>شعار الوكالة</label>
+     <input type="file" accept="image/*" onchange="loadLogo(event)">
+    </div>
+    <div class="field">
+     <label>رفع قالب خاص بالوكالة</label>
+     <input type="file" accept="image/*" onchange="loadCustomTemplate(event)">
+    </div>
+   </div>
+   <div class="notice">القالب الخاص يُستخدم كخلفية للملصق. يجب أن تكون الصورة مربعة للحصول على أفضل نتيجة.</div>
+  </div>
+  <div class="panel">
+   <h2>معاينة الملصق</h2>
+   <div class="poster-wrap">
+    <div id="poster">
+     <div class="shade"></div>
+     <div id="posterContent">
+      <img id="posterLogo" class="hidden">
+      <h2 id="pAgency">اسم الوكالة</h2>
+      <p id="pAgencyId">أيدي الوكالة</p>
+      <img id="posterImage" class="hidden">
+      <h2 id="pHost">اسم المذيع</h2>
+      <p id="pVs">VS</p>
+      <h2 id="pOpponent">اسم الخصم</h2>
+      <p id="pDate">التاريخ والوقت</p>
+      <p id="pHostLink">رابط المذيع</p>
+      <p style="color:#ffe2a1">CHALLENGE MANAGER</p>
+     </div>
+    </div>
+   </div>
+   <div class="actions" style="justify-content:center">
+    <button class="btn primary" onclick="downloadPoster()">تحميل الملصق PNG</button>
+   </div>
+   <p class="muted">تظهر معلومات التحدي هنا عند تعبئة بياناته في قسم إنشاء تحدٍ.</p>
+  </div>
+ </section>
+
+ <section id="challenges" class="section">
+  <div class="panel">
+   <h2>جدول التحديات</h2>
+   <div class="tablewrap">
+    <table>
+     <thead><tr><th>المذيع</th><th>الخصم</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>الملصق</th></tr></thead>
+     <tbody id="challengeRows"></tbody>
+    </table>
+   </div>
+   <div id="noChallenges" class="empty">لم تتم إضافة تحديات بعد.</div>
+  </div>
+ </section>
+
+ <section id="analysis" class="section">
+  <div class="panel">
+   <h2>تحليل أداء المذيعين</h2>
+   <p>ارفعي ملف Excel الخاص ببيانات المذيعين لبدء إعداد التقرير.</p>
+   <div class="field">
+    <label>ملف بيانات Excel</label>
+    <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+   </div>
+   <div class="notice">
+    قسم التحليل سيقرأ بيانات الملف ويُنشئ تقريراً شاملاً وصفحة مستقلة لكل مذيع، مع درجة تقييم من 100 ونقاط القوة والضعف والتوصيات. محرك التحليل غير مربوط بعد.
+   </div>
+   <div class="actions">
+    <button class="btn primary" onclick="analysisNotice()">تحليل الملف</button>
+   </div>
+   <p id="analysisMsg"></p>
+  </div>
+ </section>
+
+ <section id="telegram" class="section">
+  <div class="panel">
+   <h2>إعدادات Telegram</h2>
+   <div class="notice">
+    هذه صفحة إعداد الخيارات فقط. لا تضعي رمز البوت السري داخل ملف HTML؛ يجب حفظه في إعدادات الخادم أو Supabase Edge Function.
+   </div>
+   <div class="field">
+    <label>معرّف مجموعة Telegram</label>
+    <input id="telegramGroup" placeholder="-100123456789">
+   </div>
+   <h2>مواعيد الإشعارات</h2>
+   <p>إرسال عند إنشاء التحدي</p>
+   <p>تذكير قبل التحدي بـ 10 دقائق</p>
+   <p>إشعار عند حلول موعد التحدي</p>
+   <p>قائمة التحديات اليومية الساعة 08:00 صباحاً</p>
+   <button class="btn primary" onclick="telegramNotice()">حفظ الإعدادات</button>
+   <p id="telegramMsg"></p>
+  </div>
+ </section>
+
+ <section id="settings" class="section">
+  <div class="panel">
+   <h2>إعدادات الوكالة</h2>
+   <div class="field"><label>اسم الوكالة</label><input id="settingName" placeholder="اسم الوكالة"></div>
+   <div class="field"><label>أيدي الوكالة</label><input id="settingId" placeholder="Agency ID"></div>
+   <div class="field">
+    <label>رابط صفحة الوكالة</label>
+    <input id="settingLink" placeholder="https://...">
+   </div>
+   <button class="btn primary" onclick="saveSettings()">حفظ البيانات على هذه الصفحة</button>
+   <p id="settingsMsg"></p>
+  </div>
+ </section>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL="https://fdrxqnqhvdlinoqarjix.supabase.co";
+const SUPABASE_KEY="sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let challenges=[];
+let selectedTemplate=1;
+let logoData="";
+let challengeImageData="";
+let customTemplateData="";
+let posterCount=0;
+
+const $=id=>document.getElementById(id);
+
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ $("loginMsg").textContent="جارٍ التحقق...";
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){$("loginMsg").textContent="تعذر تسجيل الدخول: "+error.message;return}
+ await checkUser(data.user);
+}
+
+async function checkUser(user){
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+ const {data:profile,error}=await supabaseClient
+  .from("profiles").select("*").eq("id",user.id).maybeSingle();
+
+ if(error){
+  $("loginMsg").textContent="تعذر قراءة ملف المستخدم: "+error.message;
+  return;
+ }
+ if(!profile || !["agency","agency_admin"].includes(profile.role)){
+  await supabaseClient.auth.signOut();
+  $("loginMsg").textContent="هذا الحساب ليس حساب وكالة. تحققي من دور المستخدم في profiles.";
+  return;
+ }
+ $("loginBox").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("accountLabel").textContent=profile.full_name||user.email||"الوكالة";
+}
+
+async function logout(){
+ await supabaseClient.auth.signOut();
+ location.reload();
+}
+
+supabaseClient.auth.getSession().then(({data})=>{
+ if(data.session)checkUser(data.session.user);
+});
+
+function showSection(id,btn){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ const names={
+ dashboard:"لوحة الوكالة",create:"إنشاء تحدٍ جديد",
+ challenges:"التحديات",design:"تصميم الملصق",
+ analysis:"تحليل أداء المذيعين",telegram:"إعدادات Telegram",
+ settings:"إعدادات الوكالة"
+ };
+ $("pageTitle").textContent=names[id]||"لوحة الوكالة";
+}
+
+function selectTemplate(n,el){
+ selectedTemplate=n;
+ document.querySelectorAll(".template").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");
+ customTemplateData="";
+ updatePoster();
+}
+
+function loadLogo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  logoData=reader.result;
+  $("posterLogo").src=logoData;
+  $("posterLogo").classList.remove("hidden");
+ };
+ reader.readAsDataURL(file);
+}
+
+function loadCustomTemplate(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  customTemplateData=reader.result;
+  updatePoster();
+ };
+ reader.readAsDataURL(file);
+}
+
+function previewChallengeImage(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  challengeImageData=reader.result;
+  $("posterImage").src=challengeImageData;
+  $("posterImage").classList.remove("hidden");
+ };
+ reader.readAsDataURL(file);
+}
+
+function updatePoster(){
+ const poster=$("poster");
+ poster.className="";
+ if(customTemplateData){
+  poster.style.backgroundImage=`url("${customTemplateData}")`;
+  poster.classList.add("custom");
+ }else{
+  const backgrounds={
+   1:"linear-gradient(140deg,#17284b,#526da0)",
+   2:"linear-gradient(140deg,#481d35,#bd6277)",
+   3:"linear-gradient(140deg,#172d28,#6b9a73)"
+  };
+  poster.style.backgroundImage=backgrounds[selectedTemplate];
+ }
+ $("pAgency").textContent=$("agencyName").value||$("settingName").value||"اسم الوكالة";
+ $("pAgencyId").textContent=$("agencyId").value||$("settingId").value||"أيدي الوكالة";
+ $("pHost").textContent=$("hostName").value||"اسم المذيع";
+ $("pOpponent").textContent=$("opponentName").value||"اسم الخصم";
+ $("pDate").textContent=($("challengeDate").value||"التاريخ")+" | "+($("challengeTime").value||"الوقت");
+ $("pHostLink").textContent=$("hostLink").value||"رابط المذيع";
+}
+["agencyName","agencyId","hostName","opponentName","challengeDate","challengeTime","hostLink","settingName","settingId"]
+.forEach(id=>$(id).addEventListener("input",updatePoster));
+
+function createChallenge(){
+ const host=$("hostName").value.trim();
+ const opponent=$("opponentName").value.trim();
+ const date=$("challengeDate").value;
+ const time=$("challengeTime").value;
+ if(!host||!opponent||!date||!time){
+  $("createMsg").textContent="يرجى إدخال اسم المذيع والخصم والتاريخ والوقت.";
+  return;
+ }
+ const item={
+  host,opponent,date,time,
+  agency:$("agencyName").value,
+  agencyId:$("agencyId").value,
+  hostId:$("hostId").value,
+  opponentId:$("opponentId").value,
+  link:$("hostLink").value,
+  image:challengeImageData,
+  createdAt:new Date().toISOString()
+ };
+ challenges.push(item);
+ posterCount++;
+ updatePoster();
+ updateDashboard();
+ renderChallenges();
+ $("createMsg").textContent="تم تجهيز التحدي ومعاينة الملصق. هذه نسخة واجهة تجريبية؛ لم يُحفظ التحدي في قاعدة البيانات بعد.";
+ showSection("design");
+}
+
+function renderChallenges(){
+ const body=$("challengeRows");
+ body.innerHTML="";
+ $("noChallenges").style.display=challenges.length?"none":"block";
+ challenges.forEach(c=>{
+  const tr=document.createElement("tr");
+  [c.host,c.opponent,c.date,c.time,"مضاف محلياً"].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+  const td=document.createElement("td");
+  const btn=document.createElement("button");
+  btn.className="btn secondary";
+  btn.textContent="عرض الملصق";
+  btn.onclick=()=>{
+   $("hostName").value=c.host;
+   $("opponentName").value=c.opponent;
+   $("challengeDate").value=c.date;
+   $("challengeTime").value=c.time;
+   $("agencyName").value=c.agency||"";
+   $("agencyId").value=c.agencyId||"";
+   $("hostLink").value=c.link||"";
+   challengeImageData=c.image||"";
+   if(challengeImageData){
+    $("posterImage").src=challengeImageData;
+    $("posterImage").classList.remove("hidden");
+   }
+   updatePoster();
+   showSection("design");
+  };
+  td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ });
+}
+
+function updateDashboard(){
+ $("totalCount").textContent=challenges.length;
+ const today=new Date().toISOString().slice(0,10);
+ $("todayCount").textContent=challenges.filter(c=>c.date===today).length;
+ $("upcomingCount").textContent=challenges.filter(c=>
+  new Date(c.date+"T"+c.time)>new Date()).length;
+ $("posterCount").textContent=posterCount;
+ $("recentChallenges").textContent=challenges.length?
+  challenges.slice(-3).map(c=>c.host+" ضد "+c.opponent+" — "+c.date+" "+c.time).join(" | "):
+  "لا توجد تحديات حتى الآن.";
+}
+
+function downloadPoster(){
+ updatePoster();
+ if(!window.html2canvas){
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+  script.onload=downloadPoster;
+  document.head.appendChild(script);
+  return;
+ }
+ html2canvas($("poster"),{scale:2,useCORS:true,backgroundColor:null})
+ .then(canvas=>{
+  const a=document.createElement("a");
+  a.download="challenge-poster.png";
+  a.href=canvas.toDataURL("image/png");
+  a.click();
+ }).catch(()=>alert("تعذر إنشاء الصورة. حاولي مرة أخرى."));
+}
+
+function analysisNotice(){
+ const file=$("excelFile").files[0];
+ $("analysisMsg").textContent=file?
+  "تم اختيار الملف: "+file.name+". ربط محرك تحليل Excel وإصدار التقرير سيكون في مرحلة التنفيذ التالية.":
+  "اختاري ملف Excel أولاً.";
+}
+
+function telegramNotice(){
+ $("telegramMsg").textContent=
+ "تم إدخال الإعدادات في الواجهة فقط. ربط Telegram وإرسال الإشعارات يحتاجان إعداداً آمناً على الخادم.";
+}
+
+function saveSettings(){
+ $("agencyName").value=$("settingName").value;
+ $("agencyId").value=$("settingId").value;
+ updatePoster();
+ $("settingsMsg").textContent="تم تحديث بيانات المعاينة في الصفحة الحالية. لم تُحفظ في قاعدة البيانات بعد.";
+}
+
+</script>
+</body>
+</html>
