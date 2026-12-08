@@ -156,12 +156,9 @@ if(!user) throw new Error("لم يتم العثور على حساب المستخ
 const fullName=user.user_metadata?.full_name||"مسؤول الوكالة";
 const agencyName=user.user_metadata?.agency_name||"وكالة جديدة";
 
-/* ملاحظة: الدور user هو الدور المسموح في قيد profiles_role_check؛ لا نضع agency_admin. */
-const {error:profileError}=await db.from("profiles").upsert({
-id:user.id,full_name:fullName,role:"user"
-},{onConflict:"id"});
-if(profileError) throw new Error("تعذر إعداد ملف المستخدم: "+profileError.message);
-
+/* لا نعدّل profiles من المتصفح ولا نعيّن صلاحية مدير المنصة.
+   يجب أن ينشئ Supabase ملف profile تلقائياً عند التسجيل عبر trigger.
+   حساب الوكالة يُدار من جدول agencies و agency_members. */
 const {data:member,error:memberError}=await db.from("agency_members").select("agency_id,role").eq("user_id",user.id).maybeSingle();
 if(memberError) throw new Error("تعذر فحص عضوية الوكالة: "+memberError.message);
 let agency=null;
@@ -215,7 +212,9 @@ event.preventDefault();clearMessage("loginMessage");
 const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
 const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error){message("loginMessage","تعذر تسجيل الدخول. تأكدي من البريد وكلمة المرور. "+error.message,"error");return}
-try{await loadAgencyDashboard(data.user);closeModal("loginModal")}catch(err){message("loginMessage",err.message,"error")}
+try{await loadAgencyDashboard(data.user);closeModal("loginModal")}catch(err){
+message("loginMessage","تم تسجيل الدخول، لكن تعذر تجهيز مساحة الوكالة. "+err.message,"error")
+}
 }
 
 async function loadAgencyDashboard(user){
