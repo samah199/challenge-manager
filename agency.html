@@ -5,75 +5,162 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CHALLENGE MANAGER | منصة الوكالات</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-:root{--bg:#080e1c;--panel:#111d32;--blue:#5688ff;--green:#21c99a;--text:#f5f7ff;--muted:#a7b5cc}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+:root{
+--bg:#080e1c;
+--panel:#111d32;
+--blue:#5688ff;
+--green:#21c99a;
+--text:#f5f7ff;
+--muted:#a7b5cc;
+}
+body{
+margin:0;font-family:Arial,sans-serif;
+background:var(--bg);color:var(--text)
+}
 button,input{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 .container{max-width:1150px;margin:auto;padding:20px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #26344d;position:sticky;top:0;background:#080e1cf5;z-index:10}
+nav{
+display:flex;justify-content:space-between;align-items:center;
+padding:18px 5%;border-bottom:1px solid #26344d;
+position:sticky;top:0;background:#080e1cf5;z-index:10;
+gap:12px;flex-wrap:wrap
+}
 .logo{font-size:21px;font-weight:bold}
 .logo span{color:var(--blue)}
 .nav-actions{display:flex;gap:8px}
-.btn{border:0;border-radius:10px;padding:13px 20px;font-weight:bold;color:white;background:var(--blue)}
+.btn{
+border:0;border-radius:10px;padding:13px 20px;
+font-weight:bold;color:white;background:var(--blue)
+}
 .btn:hover{filter:brightness(1.12)}
 .btn-outline{background:transparent;border:1px solid #53688a}
 .btn-green{background:#159b75}
 .btn-red{background:#bd4050}
-.hero{padding:85px 20px 65px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#254b9b55,transparent 65%)}
-.tag{display:inline-block;padding:9px 16px;border-radius:30px;background:#243b66;color:#b9d0ff;margin-bottom:22px}
+.hero{
+padding:85px 20px 65px;text-align:center;
+background:radial-gradient(ellipse at 50% 0%,#254b9b55,transparent 65%)
+}
+.tag{
+display:inline-block;padding:9px 16px;border-radius:30px;
+background:#243b66;color:#b9d0ff;margin-bottom:22px
+}
 .hero h1{font-size:clamp(34px,6vw,62px);line-height:1.3;margin:0 0 20px}
-.gradient{background:linear-gradient(90deg,#70a4ff,#bd91ff);-webkit-background-clip:text;color:transparent}
-.hero p{color:var(--muted);font-size:18px;line-height:2;max-width:700px;margin:20px auto 30px}
+.gradient{
+background:linear-gradient(90deg,#70a4ff,#bd91ff);
+-webkit-background-clip:text;color:transparent
+}
+.hero p{
+color:var(--muted);font-size:18px;line-height:2;
+max-width:700px;margin:20px auto 30px
+}
 .hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:45px 0}
-.feature{background:var(--panel);border:1px solid #263955;border-radius:17px;padding:25px}
+.features{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;margin:45px 0
+}
+.feature{
+background:var(--panel);border:1px solid #263955;
+border-radius:17px;padding:25px
+}
 .feature-icon{font-size:32px;margin-bottom:15px}
 .feature h3{margin:0 0 12px}
 .feature p{color:var(--muted);line-height:1.8;margin:0}
 .section-title{text-align:center;margin:65px 0 30px}
 .section-title p{color:var(--muted);line-height:1.8}
-.pricing{max-width:440px;margin:30px auto;background:var(--panel);border:1px solid #536b9d;border-radius:20px;padding:30px;text-align:center}
+.pricing{
+max-width:440px;margin:30px auto;background:var(--panel);
+border:1px solid #536b9d;border-radius:20px;padding:30px;text-align:center
+}
 .price{font-size:42px;font-weight:bold;margin:18px 0}
+.price small{font-size:15px;color:var(--muted)}
 .pricing li{text-align:right;margin:14px 0;color:#d1dced;list-style:none}
 .pricing ul{padding:0}
 .pricing li:before{content:"✓ ";color:var(--green);font-weight:bold}
-.footer{text-align:center;padding:40px;color:var(--muted);border-top:1px solid #26344d;margin-top:50px}
-.modal{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
-.modal-box{width:100%;max-width:450px;background:var(--panel);border:1px solid #344968;border-radius:20px;padding:27px;margin:auto}
+.footer{
+text-align:center;padding:40px;color:var(--muted);
+border-top:1px solid #26344d;margin-top:50px
+}
+.modal{
+position:fixed;inset:0;background:#000b;z-index:30;
+display:flex;align-items:center;justify-content:center;
+padding:15px;overflow:auto
+}
+.modal-box{
+width:100%;max-width:450px;background:var(--panel);
+border:1px solid #344968;border-radius:20px;padding:27px;margin:auto
+}
 .modal-box h2{margin-top:0}
 .field{margin:15px 0}
 .field label{display:block;margin-bottom:8px;color:#cbd8ed}
-.field input{width:100%;padding:14px;background:#091426;border:1px solid #394d6b;border-radius:9px;color:white;font-size:15px;outline:none}
+.field input{
+width:100%;padding:14px;background:#091426;
+border:1px solid #394d6b;border-radius:9px;
+color:white;font-size:15px;outline:none
+}
 .field input:focus{border-color:var(--blue)}
 .full{width:100%;margin-top:10px}
-.message{display:none;padding:13px;border-radius:9px;margin:12px 0;line-height:1.8;overflow-wrap:anywhere}
+.message{
+display:none;padding:13px;border-radius:9px;margin:12px 0;
+line-height:1.8;overflow-wrap:anywhere
+}
 .error{display:block;background:#602d3a;color:#ffdce3}
 .success{display:block;background:#15553f;color:#d8ffed}
 .info{display:block;background:#263e65;color:#dbeaff}
 .close{float:left;background:transparent;color:white;border:0;font-size:25px}
 .dashboard{min-height:100vh;background:var(--bg)}
-.dash-header{background:var(--panel);padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #34445b}
+.dash-header{
+background:var(--panel);padding:20px 5%;
+display:flex;justify-content:space-between;align-items:center;
+gap:15px;flex-wrap:wrap;border-bottom:1px solid #34445b
+}
 .dash-content{max-width:1100px;margin:auto;padding:25px 18px}
-.welcome{background:linear-gradient(120deg,#18396c,#38265e);padding:30px;border-radius:18px;margin-bottom:20px}
+.welcome{
+background:linear-gradient(120deg,#18396c,#38265e);
+padding:30px;border-radius:18px;margin-bottom:20px
+}
 .welcome h1{margin-top:0}
-.trial-card{background:var(--panel);border:1px solid #344968;padding:24px;border-radius:16px;margin:20px 0}
+.trial-card{
+background:var(--panel);border:1px solid #344968;
+padding:24px;border-radius:16px;margin:20px 0
+}
 .trial-number{font-size:35px;font-weight:bold;color:var(--green)}
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:25px 0}
-.dash-item{background:var(--panel);padding:22px;border-radius:14px;border:1px solid #2b3c57}
+.dash-grid{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;margin:25px 0
+}
+.dash-item{
+background:var(--panel);padding:22px;border-radius:14px;
+border:1px solid #2b3c57
+}
 .dash-item .icon{font-size:30px}
 .dash-item h3{margin-bottom:10px}
 .dash-item p{color:var(--muted);line-height:1.8}
-.status-pill{display:inline-block;padding:8px 14px;border-radius:20px;background:#175b45;color:#b9ffe3}
-@media(max-width:550px){nav{padding:13px}.logo{font-size:17px}.nav-actions .btn{padding:10px;font-size:12px}.hero{padding-top:55px}.container{padding:13px}}
+.status-pill{
+display:inline-block;padding:8px 14px;border-radius:20px;
+background:#175b45;color:#b9ffe3
+}
+a{color:#85adff}
+@media(max-width:550px){
+nav{padding:13px}
+.logo{font-size:17px}
+.nav-actions .btn{padding:10px;font-size:12px}
+.hero{padding-top:55px}
+.container{padding:13px}
+}
 </style>
 </head>
+
 <body>
 
 <div id="landing">
+
 <nav>
 <div class="logo">🏆 CHALLENGE <span>MANAGER</span></div>
 <div class="nav-actions">
@@ -84,35 +171,86 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5
 
 <section class="hero">
 <div class="tag">🚀 الإدارة الذكية لوكالات البث المباشر</div>
-<h1>أدر وكالتك باحترافية<br><span class="gradient">واجعل كل تحدٍ أكثر تنظيماً</span></h1>
-<p>منصة متكاملة تساعد الوكالات على تنظيم تحديات المذيعين، إنشاء بنرات احترافية، إرسال الإشعارات تلقائياً، وتحليل أداء المذيعين في مكان واحد.</p>
+
+<h1>
+أدر وكالتك باحترافية<br>
+<span class="gradient">واجعل كل تحدٍ أكثر تنظيماً</span>
+</h1>
+
+<p>
+منصة متكاملة تساعد الوكالات على تنظيم تحديات المذيعين،
+إنشاء بنرات احترافية، إرسال الإشعارات تلقائياً،
+وتحليل أداء المذيعين في مكان واحد.
+</p>
+
 <div class="hero-actions">
-<button class="btn" onclick="openModal('registerModal')">ابدأ تجربتك المجانية ←</button>
-<button class="btn btn-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">اكتشف المميزات</button>
+<button class="btn" onclick="openModal('registerModal')">
+ابدأ تجربتك المجانية ←
+</button>
+<button class="btn btn-outline"
+onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+اكتشف المميزات
+</button>
 </div>
 </section>
 
 <div class="container">
+
 <div class="section-title" id="features">
 <h2>كل ما تحتاجه وكالتك في منصة واحدة</h2>
 <p>أدوات ذكية لتسهيل الإدارة وتوفير الوقت وتحسين الأداء.</p>
 </div>
 
 <div class="features">
-<div class="feature"><div class="feature-icon">🎨</div><h3>بنرات التحديات</h3><p>ارفع صورة التحدي وشعار الوكالة، واختر من عدة قوالب مربعة أو ارفع قالبك الخاص، مع إضافة جميع المعلومات تلقائياً.</p></div>
-<div class="feature"><div class="feature-icon">📨</div><h3>إرسال Telegram</h3><p>تنظيم إرسال إشعارات التحديات إلى مجموعات Telegram وفق المواعيد المحددة.</p></div>
-<div class="feature"><div class="feature-icon">⏰</div><h3>التذكير التلقائي</h3><p>إرسال التنبيه عند إنشاء التحدي، وقبل موعده بعشر دقائق، وعند بداية التحدي.</p></div>
-<div class="feature"><div class="feature-icon">📊</div><h3>تحليل أداء المذيعين</h3><p>ارفع ملف Excel الخاص بالوكالة واحصل على تقرير شامل ودرجة تقييم ذكية وصفحة مستقلة لكل مذيع.</p></div>
-<div class="feature"><div class="feature-icon">📅</div><h3>جدول التحديات</h3><p>تنظيم التحديات ومواعيدها وإعداد قائمة التحديات اليومية وإرسالها صباحاً.</p></div>
-<div class="feature"><div class="feature-icon">🏢</div><h3>إدارة الوكالة</h3><p>مساحة خاصة بكل وكالة لإدارة بياناتها وتحدياتها ومذيعيها.</p></div>
+
+<div class="feature">
+<div class="feature-icon">🎨</div>
+<h3>بنرات التحديات</h3>
+<p>ارفع صورة التحدي وشعار الوكالة، واختر من عدة قوالب مربعة أو ارفع قالبك الخاص.</p>
 </div>
 
-<div class="section-title"><h2>ابدأ دون مخاطرة</h2><p>جرب جميع إمكانيات المنصة خلال فترة التجربة.</p></div>
+<div class="feature">
+<div class="feature-icon">📨</div>
+<h3>إرسال Telegram</h3>
+<p>تنظيم إرسال إشعارات التحديات إلى مجموعات Telegram وفق المواعيد المحددة.</p>
+</div>
+
+<div class="feature">
+<div class="feature-icon">⏰</div>
+<h3>التذكير التلقائي</h3>
+<p>إرسال التنبيه عند إنشاء التحدي، وقبل موعده بعشر دقائق، وعند البداية.</p>
+</div>
+
+<div class="feature">
+<div class="feature-icon">📊</div>
+<h3>تحليل أداء المذيعين</h3>
+<p>ارفع ملف Excel الخاص بالوكالة واحصل على تقرير شامل ودرجة تقييم ذكية.</p>
+</div>
+
+<div class="feature">
+<div class="feature-icon">📅</div>
+<h3>جدول التحديات</h3>
+<p>تنظيم التحديات ومواعيدها وإعداد قائمة التحديات اليومية.</p>
+</div>
+
+<div class="feature">
+<div class="feature-icon">🏢</div>
+<h3>إدارة الوكالة</h3>
+<p>مساحة خاصة بكل وكالة لإدارة بياناتها وتحدياتها ومذيعيها.</p>
+</div>
+
+</div>
+
+<div class="section-title">
+<h2>ابدأ دون مخاطرة</h2>
+<p>جرب إمكانيات المنصة خلال فترة التجربة.</p>
+</div>
 
 <div class="pricing">
 <div class="tag">🎁 عرض التسجيل الجديد</div>
 <h2>التجربة المجانية</h2>
 <div class="price">7 أيام</div>
+
 <ul>
 <li>إنشاء حساب خاص بالوكالة</li>
 <li>تجربة أدوات إدارة التحديات</li>
@@ -120,64 +258,149 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5
 <li>اكتشاف أدوات التحليل</li>
 <li>التواصل مع الإدارة بعد انتهاء التجربة</li>
 </ul>
-<button class="btn full" onclick="openModal('registerModal')">أنشئ حساب وكالتك الآن</button>
-</div>
+
+<button class="btn full" onclick="openModal('registerModal')">
+أنشئ حساب وكالتك الآن
+</button>
 </div>
 
-<footer class="footer">CHALLENGE MANAGER © 2026<br>منصة إدارة التحديات وتحليل أداء الوكالات</footer>
 </div>
+
+<footer class="footer">
+CHALLENGE MANAGER © 2026<br>
+منصة إدارة التحديات وتحليل أداء الوكالات
+</footer>
+</div>
+
+<!-- التسجيل -->
 
 <div id="registerModal" class="modal hidden">
 <div class="modal-box">
+
 <button class="close" onclick="closeModal('registerModal')">×</button>
+
 <h2>🚀 إنشاء حساب وكالة</h2>
-<p style="color:var(--muted);line-height:1.8">أنشئي حساب وكالتك وابدئي تجربتك المجانية لمدة 7 أيام.</p>
+<p style="color:var(--muted);line-height:1.8">
+أنشئ حساب وكالتك وابدأ تجربتك المجانية لمدة 7 أيام.
+</p>
+
 <div id="registerMessage" class="message"></div>
+
 <form onsubmit="registerAgency(event)">
-<div class="field"><label>اسم الوكالة</label><input id="regAgency" required placeholder="اسم وكالتك"></div>
-<div class="field"><label>اسم المسؤول</label><input id="regName" required placeholder="اسم صاحب الوكالة"></div>
-<div class="field"><label>رقم الهاتف / واتساب</label><input id="regPhone" required placeholder="رقم التواصل"></div>
-<div class="field"><label>البريد الإلكتروني</label><input id="regEmail" type="email" required placeholder="example@email.com"></div>
-<div class="field"><label>كلمة المرور</label><input id="regPassword" type="password" minlength="8" required placeholder="8 أحرف على الأقل"></div>
-<div class="field"><label>تأكيد كلمة المرور</label><input id="regConfirm" type="password" minlength="8" required placeholder="أعيدي كتابة كلمة المرور"></div>
-<button class="btn full" id="registerButton" type="submit">إنشاء الحساب وبدء التجربة</button>
+
+<div class="field">
+<label>اسم الوكالة</label>
+<input id="regAgency" required placeholder="اسم وكالتك">
+</div>
+
+<div class="field">
+<label>اسم المسؤول</label>
+<input id="regName" required placeholder="اسم صاحب الوكالة">
+</div>
+
+<div class="field">
+<label>رقم الهاتف / واتساب</label>
+<input id="regPhone" required placeholder="رقم التواصل">
+</div>
+
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="regEmail" type="email" required placeholder="example@email.com">
+</div>
+
+<div class="field">
+<label>كلمة المرور</label>
+<input id="regPassword" type="password" minlength="8" required>
+</div>
+
+<div class="field">
+<label>تأكيد كلمة المرور</label>
+<input id="regConfirm" type="password" minlength="8" required>
+</div>
+
+<button class="btn full" id="registerButton" type="submit">
+إنشاء الحساب وبدء التجربة
+</button>
+
 </form>
-<p style="text-align:center;color:var(--muted)">لديك حساب؟ <a href="#" onclick="switchModal('registerModal','loginModal');return false">تسجيل الدخول</a></p>
+
+<p style="text-align:center;color:var(--muted)">
+لديك حساب؟
+<a href="#" onclick="switchModal('registerModal','loginModal');return false">تسجيل الدخول</a>
+</p>
+
 </div>
 </div>
+
+<!-- الدخول -->
 
 <div id="loginModal" class="modal hidden">
 <div class="modal-box">
+
 <button class="close" onclick="closeModal('loginModal')">×</button>
 <h2>تسجيل دخول الوكالة</h2>
+
 <div id="loginMessage" class="message"></div>
+
 <form onsubmit="loginAgency(event)">
-<div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required></div>
-<div class="field"><label>كلمة المرور</label><input id="loginPassword" type="password" required></div>
+
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="loginEmail" type="email" required>
+</div>
+
+<div class="field">
+<label>كلمة المرور</label>
+<input id="loginPassword" type="password" required>
+</div>
+
 <button class="btn full" type="submit">دخول إلى حسابي</button>
+
 </form>
-<p style="text-align:center"><a href="#" onclick="showForgot();return false">نسيت كلمة المرور؟</a></p>
-<p style="text-align:center;color:var(--muted)">ليس لديك حساب؟ <a href="#" onclick="switchModal('loginModal','registerModal');return false">سجل وكالتك</a></p>
+
+<p style="text-align:center">
+<a href="#" onclick="showForgot();return false">نسيت كلمة المرور؟</a>
+</p>
+
+<p style="text-align:center;color:var(--muted)">
+ليس لديك حساب؟
+<a href="#" onclick="switchModal('loginModal','registerModal');return false">سجل وكالتك</a>
+</p>
+
 </div>
 </div>
+
+<!-- استعادة كلمة المرور -->
 
 <div id="forgotModal" class="modal hidden">
 <div class="modal-box">
+
 <button class="close" onclick="closeModal('forgotModal')">×</button>
 <h2>استعادة كلمة المرور</h2>
+
 <div id="forgotMessage" class="message"></div>
-<div class="field"><label>البريد الإلكتروني</label><input id="forgotEmail" type="email" placeholder="البريد المسجل"></div>
+
+<div class="field">
+<label>البريد الإلكتروني</label>
+<input id="forgotEmail" type="email" placeholder="البريد المسجل">
+</div>
+
 <button class="btn full" onclick="resetPassword()">إرسال رابط الاستعادة</button>
+
 </div>
 </div>
 
+<!-- لوحة الوكالة -->
+
 <div id="agencyDashboard" class="dashboard hidden">
+
 <div class="dash-header">
 <div class="logo">🏆 CHALLENGE <span>MANAGER</span></div>
 <button class="btn btn-red" onclick="logoutAgency()">تسجيل الخروج</button>
 </div>
 
 <div class="dash-content">
+
 <div class="welcome">
 <h1>مرحباً بك في CHALLENGE MANAGER 👋</h1>
 <p id="agencyWelcome">مساحة وكالتك الخاصة</p>
@@ -188,36 +411,76 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5
 <h3>🎁 فترة تجربتك المجانية</h3>
 <div class="trial-number" id="trialDays">—</div>
 <p id="trialDescription" style="color:var(--muted)">يتم تحميل بيانات اشتراكك...</p>
+
 <div id="trialContact" class="hidden">
 <p>انتهت فترة التجربة. تواصلي مع إدارة المنصة لمتابعة الاشتراك.</p>
-<a id="whatsappLink" target="_blank" rel="noopener"><button class="btn btn-green">التواصل مع الإدارة عبر واتساب</button></a>
+<a id="whatsappLink" target="_blank" rel="noopener">
+<button class="btn btn-green">التواصل مع الإدارة عبر واتساب</button>
+</a>
 </div>
 </div>
 
 <h2>خدمات وكالتك</h2>
+
 <div class="dash-grid">
-<div class="dash-item"><div class="icon">🎨</div><h3>بنرات التحديات</h3><p>إنشاء البنرات وإضافة صور التحديات ومعلومات المذيعين.</p><span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span></div>
-<div class="dash-item"><div class="icon">📨</div><h3>Telegram</h3><p>ربط مجموعات Telegram وإدارة الإشعارات.</p><span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span></div>
-<div class="dash-item"><div class="icon">📊</div><h3>تحليل المذيعين</h3><p>رفع ملف Excel والحصول على تقرير أداء شامل.</p><span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span></div>
-<div class="dash-item"><div class="icon">📅</div><h3>التحديات اليومية</h3><p>إدارة جدول التحديات وإرسال القائمة اليومية.</p><span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span></div>
+
+<div class="dash-item">
+<div class="icon">🎨</div>
+<h3>بنرات التحديات</h3>
+<p>إنشاء البنرات وإضافة صور التحديات ومعلومات المذيعين.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📨</div>
+<h3>Telegram</h3>
+<p>ربط مجموعات Telegram وإدارة الإشعارات.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📊</div>
+<h3>تحليل المذيعين</h3>
+<p>رفع ملف Excel والحصول على تقرير أداء شامل.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
+<div class="dash-item">
+<div class="icon">📅</div>
+<h3>التحديات اليومية</h3>
+<p>إدارة جدول التحديات وإرسال القائمة اليومية.</p>
+<span style="color:var(--muted)">قريباً ضمن لوحة الوكالة</span>
+</div>
+
 </div>
 </div>
 </div>
 
 <script>
-const SUPABASE_URL="https://fdrxqnqhvdlinoqarjix.supabase.co";
-const SUPABASE_KEY="sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
-const SITE_URL="https://samah199.github.io/challenge-manager/";
-const ADMIN_WHATSAPP="PUT_ADMIN_NUMBER_HERE";
+const SUPABASE_URL = "https://fdrxqnqhvdlinoqarjix.supabase.co";
+const SUPABASE_KEY = "sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
 
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentAgency=null;
-let currentSubscription=null;
-let busy=false;
+const SITE_URL = "https://samah199.github.io/challenge-manager/";
+const ADMIN_WHATSAPP = "PUT_ADMIN_NUMBER_HERE";
 
-function openModal(id){document.getElementById(id).classList.remove("hidden")}
-function closeModal(id){document.getElementById(id).classList.add("hidden")}
-function switchModal(a,b){closeModal(a);openModal(b)}
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentAgency = null;
+let currentSubscription = null;
+let busy = false;
+
+function openModal(id){
+document.getElementById(id).classList.remove("hidden");
+}
+
+function closeModal(id){
+document.getElementById(id).classList.add("hidden");
+}
+
+function switchModal(a,b){
+closeModal(a);
+openModal(b);
+}
 
 function message(id,text,type="info"){
 const el=document.getElementById(id);
@@ -247,57 +510,83 @@ b.disabled=value;
 b.textContent=value?"جارٍ إنشاء الحساب...":"إنشاء الحساب وبدء التجربة";
 }
 
+/*
+ملاحظة:
+حساب الوكالة لا يحتاج إلى role = platform_admin.
+هذا الكود يتعامل مع حساب الوكالة عبر عضويتها في agencies.
+*/
+
 async function ensureAgencyForUser(user){
-if(!user)throw new Error("لم يتم العثور على حساب المستخدم.");
 
-const fullName=user.user_metadata?.full_name||"مسؤول الوكالة";
-const agencyName=user.user_metadata?.agency_name||"وكالة جديدة";
+if(!user) throw new Error("لم يتم العثور على حساب المستخدم.");
 
-// 1- إنشاء أو تحديث ملف المستخدم
-// الدور user هو الدور المسموح به حسب قيد قاعدة البيانات لديك.
-const {error:profileError}=await db.from("profiles").upsert({
+const fullName = user.user_metadata?.full_name || "مسؤول الوكالة";
+const agencyName = user.user_metadata?.agency_name || "وكالة جديدة";
+
+/* ملف المستخدم */
+
+const {error:profileError} = await db
+.from("profiles")
+.upsert({
 id:user.id,
 full_name:fullName,
-role:"user"
+role:"agency_admin"
 },{onConflict:"id"});
 
-if(profileError)throw new Error("تعذر إعداد ملف المستخدم: "+profileError.message);
+if(profileError){
+throw new Error("تعذر إعداد ملف المستخدم: "+profileError.message);
+}
 
-// 2- البحث عن عضوية موجودة
-let agency=null;
+/* فحص العضوية */
 
-const {data:member,error:memberError}=await db
+const {data:member,error:memberError} = await db
 .from("agency_members")
 .select("agency_id,role")
 .eq("user_id",user.id)
 .maybeSingle();
 
-if(memberError)throw new Error("تعذر فحص عضوية الوكالة: "+memberError.message);
+if(memberError){
+throw new Error("تعذر فحص عضوية الوكالة: "+memberError.message);
+}
+
+let agency=null;
+
+/* إذا كانت هناك عضوية */
 
 if(member?.agency_id){
-const {data,error}=await db.from("agencies")
+
+const {data,error} = await db
+.from("agencies")
 .select("id,name,status")
 .eq("id",member.agency_id)
 .maybeSingle();
 
-if(error)throw new Error("تعذر قراءة الوكالة: "+error.message);
+if(error) throw new Error("تعذر قراءة الوكالة: "+error.message);
+
 agency=data;
 }
 
-// 3- إذا لم توجد عضوية، ابحث عن وكالة أنشأها المستخدم سابقاً
+/* البحث عن وكالة أنشأها المستخدم */
+
 if(!agency){
-const {data,error}=await db.from("agencies")
+
+const {data,error} = await db
+.from("agencies")
 .select("id,name,status")
 .eq("created_by",user.id)
 .maybeSingle();
 
-if(error)throw new Error("تعذر البحث عن الوكالة: "+error.message);
+if(error) throw new Error("تعذر البحث عن الوكالة: "+error.message);
+
 agency=data;
 }
 
-// 4- إنشاء الوكالة إذا لم تكن موجودة
+/* إنشاء الوكالة عند عدم وجودها */
+
 if(!agency){
-const {data,error}=await db.from("agencies")
+
+const {data,error} = await db
+.from("agencies")
 .insert({
 name:agencyName,
 created_by:user.id,
@@ -306,45 +595,66 @@ status:"pending"
 .select("id,name,status")
 .single();
 
-if(error)throw new Error("تعذر إنشاء الوكالة: "+error.message);
+if(error) throw new Error("تعذر إنشاء الوكالة: "+error.message);
+
 agency=data;
 }
 
-// 5- التأكد من وجود عضوية المالك
+/* إنشاء العضوية */
+
 if(!member){
-const {error}=await db.from("agency_members").insert({
+
+const {error} = await db
+.from("agency_members")
+.insert({
 agency_id:agency.id,
 user_id:user.id,
 role:"owner"
 });
 
-if(error)throw new Error("تم العثور على الوكالة لكن تعذرت إضافة عضوية المالك: "+error.message);
+if(error){
+throw new Error("تعذر إضافة عضوية الوكالة: "+error.message);
+}
 
 }else if(member.role!=="owner"){
-const {error}=await db.from("agency_members")
+
+const {error} = await db
+.from("agency_members")
 .update({role:"owner"})
 .eq("agency_id",agency.id)
 .eq("user_id",user.id);
 
-if(error)throw new Error("تعذر ضبط صلاحية مالك الوكالة: "+error.message);
+if(error){
+throw new Error("تعذر ضبط صلاحية مالك الوكالة: "+error.message);
 }
 
-// 6- البحث عن اشتراك سابق لتجنب التكرار
-const {data:oldSub,error:oldSubError}=await db.from("subscriptions")
+}
+
+/* فحص الاشتراك */
+
+const {data:oldSub,error:oldSubError} = await db
+.from("subscriptions")
 .select("*")
 .eq("agency_id",agency.id)
 .maybeSingle();
 
-if(oldSubError)throw new Error("تعذر فحص الاشتراك: "+oldSubError.message);
+if(oldSubError){
+throw new Error("تعذر فحص الاشتراك: "+oldSubError.message);
+}
 
 let subscription=oldSub;
 
+/* إنشاء اشتراك تجريبي إذا لم يوجد */
+
 if(!subscription){
+
 const start=new Date();
 const end=new Date(start);
+
 end.setDate(end.getDate()+7);
 
-const {data,error}=await db.from("subscriptions")
+const {data,error} = await db
+.from("subscriptions")
 .insert({
 agency_id:agency.id,
 plan:"trial",
@@ -355,17 +665,25 @@ trial_ends_at:end.toISOString()
 .select()
 .single();
 
-if(error)throw new Error("تم إنشاء الوكالة لكن تعذر إنشاء الاشتراك التجريبي: "+error.message);
+if(error){
+throw new Error("تعذر إنشاء الاشتراك التجريبي: "+error.message);
+}
+
 subscription=data;
 }
 
 currentAgency=agency;
 currentSubscription=subscription;
+
 return {agency,subscription};
 }
 
+/* التسجيل */
+
 async function registerAgency(event){
+
 event.preventDefault();
+
 if(busy)return;
 
 clearMessage("registerMessage");
@@ -391,8 +709,10 @@ busy=true;
 setRegisterBusy(true);
 
 try{
-const {data,error}=await db.auth.signUp({
-email,password,
+
+const {data,error} = await db.auth.signUp({
+email,
+password,
 options:{
 emailRedirectTo:SITE_URL,
 data:{
@@ -403,82 +723,117 @@ phone:phone
 }
 });
 
-if(error)throw error;
-if(!data.user)throw new Error("لم يتم إنشاء الحساب.");
+if(error) throw error;
+
+if(!data.user) throw new Error("لم يتم إنشاء الحساب.");
 
 if(!data.session){
+
 message(
 "registerMessage",
-"تم إنشاء حسابك بنجاح. افتحي بريدك الإلكتروني واضغطي رابط تأكيد الحساب. بعد التأكيد ارجعي إلى الموقع وسجلي الدخول بنفس البريد وكلمة المرور، وسيتم إنشاء الوكالة والاشتراك تلقائياً.",
+"تم إنشاء حسابك بنجاح. افتحي بريدك الإلكتروني واضغطي رابط تأكيد الحساب. بعد التأكيد ارجعي إلى الموقع وسجلي الدخول بنفس البريد وكلمة المرور.",
 "success"
 );
+
 return;
 }
 
 await ensureAgencyForUser(data.user);
+
 closeModal("registerModal");
+
 await loadAgencyDashboard(data.user);
 
 }catch(error){
+
 message("registerMessage",error.message,"error");
+
 }finally{
+
 busy=false;
 setRegisterBusy(false);
+
 }
 }
 
+/* تسجيل دخول الوكالة */
+
 async function loginAgency(event){
+
 event.preventDefault();
+
 clearMessage("loginMessage");
 
 const email=document.getElementById("loginEmail").value.trim();
 const password=document.getElementById("loginPassword").value;
 
-const {data,error}=await db.auth.signInWithPassword({email,password});
+const {data,error} = await db.auth.signInWithPassword({
+email,
+password
+});
 
 if(error){
-message("loginMessage","تعذر تسجيل الدخول: "+error.message,"error");
+
+message(
+"loginMessage",
+"تعذر تسجيل الدخول. تأكدي من البريد وكلمة المرور. "+error.message,
+"error"
+);
+
 return;
 }
 
 try{
+
 await loadAgencyDashboard(data.user);
+
+closeModal("loginModal");
+
 }catch(err){
+
 message("loginMessage",err.message,"error");
-}
+
 }
 
+}
+
+/* تحميل لوحة الوكالة */
+
 async function loadAgencyDashboard(user){
-try{
+
 const result=await ensureAgencyForUser(user);
+
 currentAgency=result.agency;
 currentSubscription=result.subscription;
 
-const fullName=user.user_metadata?.full_name||"مسؤول الوكالة";
+const fullName=user.user_metadata?.full_name || "مسؤول الوكالة";
 
 document.getElementById("agencyWelcome").textContent=
 "أهلاً "+fullName+" — وكالة "+currentAgency.name;
 
 showDashboard();
+
 displaySubscription();
 
-}catch(error){
-showLanding();
-throw error;
-}
 }
 
+/* الاشتراك */
+
 function displaySubscription(){
+
 const sub=currentSubscription;
+
 const daysElement=document.getElementById("trialDays");
 const description=document.getElementById("trialDescription");
 const status=document.getElementById("agencyStatus");
 const contact=document.getElementById("trialContact");
 
 if(!sub){
+
 daysElement.textContent="—";
 description.textContent="لا يوجد اشتراك مسجل.";
 contact.classList.remove("hidden");
+
 return;
 }
 
@@ -491,97 +846,151 @@ endDate=sub.trial_ends_at?new Date(sub.trial_ends_at):null;
 endDate=sub.paid_ends_at?new Date(sub.paid_ends_at):null;
 }
 
-let days=endDate?Math.ceil((endDate.getTime()-now.getTime())/86400000):0;
+let days=endDate?
+Math.ceil((endDate.getTime()-now.getTime())/86400000):0;
 
 if(sub.status==="cancelled"||sub.status==="canceled"){
+
 daysElement.textContent="ملغى";
 description.textContent="هذا الاشتراك ملغى. يرجى التواصل مع الإدارة.";
 contact.classList.remove("hidden");
 status.textContent="اشتراك ملغى";
 
 }else if(sub.status==="expired"||(endDate&&days<=0)){
+
 daysElement.textContent="0";
 description.textContent="انتهت صلاحية اشتراكك.";
 contact.classList.remove("hidden");
 status.textContent="انتهى الاشتراك";
 
 }else{
+
 daysElement.textContent=Math.max(days,0)+" يوم";
-description.textContent=sub.status==="trial"?"متبقي من تجربتك المجانية.":"متبقي من اشتراكك المدفوع.";
+
+description.textContent=
+sub.status==="trial"?
+"متبقي من تجربتك المجانية.":
+"متبقي من اشتراكك المدفوع.";
+
 contact.classList.add("hidden");
-status.textContent=sub.status==="trial"?"تجربة مجانية":"اشتراك نشط";
+
+status.textContent=
+sub.status==="trial"?
+"تجربة مجانية":
+"اشتراك نشط";
+
 }
+
+/* واتساب الإدارة */
 
 const whatsapp=document.getElementById("whatsappLink");
 
 if(ADMIN_WHATSAPP!=="PUT_ADMIN_NUMBER_HERE"){
+
 const text=encodeURIComponent(
-"مرحباً، أنا ممثل وكالة "+(currentAgency?.name||"")+
+"مرحباً، أنا ممثل وكالة "+
+(currentAgency?.name||"")+
 " وأريد متابعة اشتراكي في CHALLENGE MANAGER."
 );
+
 whatsapp.href="https://wa.me/"+ADMIN_WHATSAPP+"?text="+text;
+
 }else{
+
 whatsapp.href="#";
-}
+
 }
 
-async function showForgot(){
+}
+
+/* نسيت كلمة المرور */
+
+function showForgot(){
+
 closeModal("loginModal");
 openModal("forgotModal");
+
 document.getElementById("forgotEmail").value=
 document.getElementById("loginEmail").value;
+
 }
 
 async function resetPassword(){
+
 clearMessage("forgotMessage");
+
 const email=document.getElementById("forgotEmail").value.trim();
 
 if(!email){
+
 message("forgotMessage","أدخلي البريد الإلكتروني.","error");
 return;
+
 }
 
-const {error}=await db.auth.resetPasswordForEmail(email,{
+const {error} = await db.auth.resetPasswordForEmail(email,{
 redirectTo:SITE_URL
 });
 
 if(error){
+
 message("forgotMessage",error.message,"error");
+
 }else{
-message("forgotMessage","تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.","success");
+
+message(
+"forgotMessage",
+"تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.",
+"success"
+);
+
 }
+
 }
+
+/* تسجيل الخروج */
 
 async function logoutAgency(){
+
 await db.auth.signOut();
+
 currentAgency=null;
 currentSubscription=null;
+
 showLanding();
+
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-if(event==="PASSWORD_RECOVERY"){
-showLanding();
-alert("تم فتح استعادة كلمة المرور. يمكنك متابعة تغييرها من صفحة الاستعادة.");
-}
-});
+/* التحقق من الجلسة */
 
 async function init(){
-const {data,error}=await db.auth.getSession();
+
+const {data,error} = await db.auth.getSession();
 
 if(error||!data.session){
+
 showLanding();
 return;
+
 }
 
 try{
+
 await loadAgencyDashboard(data.session.user);
+
 }catch(err){
+
+showLanding();
+
 alert("تعذر تجهيز حساب الوكالة: "+err.message);
+
 }
+
 }
 
 init();
+
 </script>
+
 </body>
 </html>
