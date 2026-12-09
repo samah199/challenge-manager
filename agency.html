@@ -1,98 +1,316 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHALLENGE MANAGER</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHALLENGE MANAGER | منصة الوكالات</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080e1c;color:#f5f7ff;font-family:Arial}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-nav,.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:17px 5%;background:#101a2d;border-bottom:1px solid #344968}.logo{font-weight:bold;font-size:20px}.logo span{color:#78a1ff}
-.btn{border:0;border-radius:9px;padding:12px 17px;background:#5688ff;color:white;font-weight:bold}.green{background:#159b75}.red{background:#bd4050}.outline{background:transparent;border:1px solid #7185a5}
-.hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#254b9b66,transparent 65%)}.hero h1{font-size:clamp(32px,6vw,58px)}.muted{color:#a7b5cc;line-height:1.8}
-.wrap{max-width:1050px;margin:auto;padding:20px 14px}.panel,.card,.formbox{background:#111d32;border:1px solid #344968;border-radius:15px;padding:20px;margin:14px 0}
-.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5;overflow:auto}.modalbox{background:#111d32;border:1px solid #344968;border-radius:16px;padding:22px;width:100%;max-width:440px;margin:auto}.close{float:left;background:none;border:0;color:white;font-size:25px}
-.field{margin:13px 0}.field label,.fields label{display:block;margin-bottom:7px;color:#cbd8ed}.field input,.fields input,.fields select{width:100%;padding:12px;background:#091426;border:1px solid #394d6b;border-radius:8px;color:white}
-.full{width:100%;margin-top:8px}.msg{padding:12px;border-radius:8px;margin:12px 0;line-height:1.7}.error{background:#602d3a;color:#ffdce3}.success{background:#15553f;color:#d8ffed}
-.fields,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.photo{background:#0a172b;border:1px dashed #7185a5;padding:12px;border-radius:10px}.photo input{border:0;background:none;padding:8px 0}.preview{width:95px;height:95px;object-fit:cover;border-radius:50%;border:3px solid #e7b23d;margin-top:8px}.poster{display:block;width:100%;max-width:430px;margin:14px auto;border:1px solid #bd8a28;border-radius:10px}
-.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.empty{text-align:center;padding:22px;color:#a7b5cc;background:#111d32;border-radius:10px}.pill{display:inline-block;background:#175b45;color:#b9ffe3;padding:7px 12px;border-radius:20px}
-@media(max-width:550px){.wrap{padding:12px}.hero{padding:42px 12px}}
-</style></head><body>
+*{box-sizing:border-box}
+:root{--bg:#080e1c;--panel:#111d32;--blue:#5688ff;--green:#21c99a;--text:#f5f7ff;--muted:#a7b5cc}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font-family:inherit}button{cursor:pointer}.hidden{display:none!important}
+.container{max-width:1150px;margin:auto;padding:20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #26344d;position:sticky;top:0;background:#080e1cf5;z-index:10;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:bold}.logo span{color:var(--blue)}.nav-actions{display:flex;gap:8px}
+.btn{border:0;border-radius:10px;padding:13px 20px;font-weight:bold;color:white;background:var(--blue)}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-outline{background:transparent;border:1px solid #53688a}.btn-green{background:#159b75}.btn-red{background:#bd4050}
+.hero{padding:85px 20px 65px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#254b9b55,transparent 65%)}
+.tag{display:inline-block;padding:9px 16px;border-radius:30px;background:#243b66;color:#b9d0ff;margin-bottom:22px}
+.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.3;margin:0 0 20px}
+.gradient{background:linear-gradient(90deg,#70a4ff,#bd91ff);-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:18px;line-height:2;max-width:700px;margin:20px auto 30px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:45px 0}
+.feature{background:var(--panel);border:1px solid #263955;border-radius:17px;padding:25px}
+.feature-icon{font-size:32px;margin-bottom:15px}.feature h3{margin:0 0 12px}
+.feature p{color:var(--muted);line-height:1.8;margin:0}
+.section-title{text-align:center;margin:65px 0 30px}
+.section-title p{color:var(--muted);line-height:1.8}
+.pricing{max-width:440px;margin:30px auto;background:var(--panel);border:1px solid #536b9d;border-radius:20px;padding:30px;text-align:center}
+.price{font-size:42px;font-weight:bold;margin:18px 0}
+.pricing li{text-align:right;margin:14px 0;color:#d1dced;list-style:none}.pricing ul{padding:0}
+.pricing li:before{content:"✓ ";color:var(--green);font-weight:bold}
+.footer{text-align:center;padding:40px;color:var(--muted);border-top:1px solid #26344d;margin-top:50px}
+.modal{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.modal-box{width:100%;max-width:450px;background:var(--panel);border:1px solid #344968;border-radius:20px;padding:27px;margin:auto}
+.modal-box h2{margin-top:0}.field{margin:15px 0}
+.field label{display:block;margin-bottom:8px;color:#cbd8ed}
+.field input{width:100%;padding:14px;background:#091426;border:1px solid #394d6b;border-radius:9px;color:white;font-size:15px;outline:none}
+.field input:focus{border-color:var(--blue)}.full{width:100%;margin-top:10px}
+.message{display:none;padding:13px;border-radius:9px;margin:12px 0;line-height:1.8;overflow-wrap:anywhere}
+.error{display:block;background:#602d3a;color:#ffdce3}.success{display:block;background:#15553f;color:#d8ffed}.info{display:block;background:#263e65;color:#dbeaff}
+.close{float:left;background:transparent;color:white;border:0;font-size:25px}
+.dashboard{min-height:100vh;background:var(--bg)}
+.dash-header{background:var(--panel);padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #34445b}
+.dash-content{max-width:1100px;margin:auto;padding:25px 18px}
+.welcome{background:linear-gradient(120deg,#18396c,#38265e);padding:30px;border-radius:18px;margin-bottom:20px}
+.welcome h1{margin-top:0}.trial-card{background:var(--panel);border:1px solid #344968;padding:24px;border-radius:16px;margin:20px 0}
+.trial-number{font-size:35px;font-weight:bold;color:var(--green)}
+.status-pill{display:inline-block;padding:8px 14px;border-radius:20px;background:#175b45;color:#b9ffe3}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin:25px 0}
+.dash-item{background:var(--panel);padding:22px;border-radius:14px;border:1px solid #2b3c57}
+.dash-item .icon{font-size:30px}.dash-item h3{margin-bottom:10px}
+.dash-item p{color:var(--muted);line-height:1.8}a{color:#85adff}
+.challenge-section{margin:30px 0}
+.challenge-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}
+.challenge-form{background:var(--panel);border:1px solid #344968;border-radius:16px;padding:22px;margin:20px 0}
+.challenge-form h3{margin-top:0}
+.challenge-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.challenge-fields label{display:block;color:var(--muted);margin-bottom:7px}
+.challenge-fields input,.challenge-fields select{width:100%;padding:12px;background:#091426;border:1px solid #394d6b;border-radius:9px;color:white}
+.challenge-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.challenge-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.challenge-card{background:var(--panel);border:1px solid #344968;border-radius:14px;padding:18px;min-width:0}
+.challenge-card h3{margin:0 0 12px;overflow-wrap:anywhere}.challenge-card p{color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.challenge-card .btn{padding:9px 13px;margin:4px 0}.challenge-status{padding:7px 10px;border-radius:20px;background:#263e65;display:inline-block;font-size:13px}
+.challenge-empty{background:var(--panel);padding:25px;border-radius:14px;text-align:center;color:var(--muted);grid-column:1/-1}
+.challenge-message{margin:12px 0;padding:12px;border-radius:9px;display:none;line-height:1.7;overflow-wrap:anywhere}
+.challenge-message.error{display:block;background:#602d3a;color:#ffdce3}
+.challenge-message.success{display:block;background:#15553f;color:#d8ffed}
+.challenge-message.info{display:block;background:#263e65;color:#dbeaff}
+/* حقول رفع صور المنافسين ومعاينة الملصق */
+.photo-field{background:#0b1729;border:1px dashed #657b9d;border-radius:10px;padding:12px}
+.photo-field input{border:0;background:transparent;padding:8px 0}
+.photo-preview{display:block;width:95px;height:95px;object-fit:cover;border-radius:50%;border:3px solid #d9a52e;margin-top:8px}
+.poster-preview{display:block;width:100%;max-width:480px;margin:18px auto;border:2px solid #bd8c2b;border-radius:12px}
+@media(max-width:550px){nav{padding:13px}.logo{font-size:17px}.nav-actions .btn{padding:10px;font-size:12px}.hero{padding-top:55px}.container{padding:13px}.dash-content{padding:15px 12px}.challenge-form{padding:15px}}
+</style></head>
+<body>
+<!-- الصفحة الرئيسية: محفوظة كما في النسخة الأصلية -->
 <div id="landing">
-<nav><div class="logo">🏆 CHALLENGE <span>MANAGER</span></div><div><button class="btn outline" onclick="openM('login')">دخول الوكالات</button> <button class="btn" onclick="openM('register')">ابدأ الآن</button></div></nav>
-<section class="hero"><h1>إدارة التحديات باحترافية<br><span style="color:#d6b15b">ملصقات فاخرة بالأسود والذهبي</span></h1><p class="muted">نظم تحديات وكالتك وأنشئ ملصقات المواجهة تلقائياً.</p><button class="btn" onclick="openM('register')">ابدأ تجربتك المجانية</button></section>
-<div class="wrap cards"><div class="panel"><h3>🎨 ملصقات التحديات</h3><p class="muted">رفع صور الخصمين وإنشاء ملصق ذهبي.</p></div><div class="panel"><h3>📨 Telegram</h3><p class="muted">تجهيز صورة الملصق لإرسالها عبر خدمة الإشعارات.</p></div><div class="panel"><h3>📅 الجدول</h3><p class="muted">إدارة مواعيد التحديات.</p></div></div>
+<nav><div class="logo">🏆 CHALLENGE <span>MANAGER</span></div><div class="nav-actions">
+<button class="btn btn-outline" onclick="openModal('loginModal')">دخول الوكالات</button>
+<button class="btn" onclick="openModal('registerModal')">ابدأ الآن</button></div></nav>
+<section class="hero"><div class="tag">🚀 الإدارة الذكية لوكالات البث المباشر</div>
+<h1>أدر وكالتك باحترافية<br><span class="gradient">واجعل كل تحدٍ أكثر تنظيماً</span></h1>
+<p>منصة متكاملة تساعد الوكالات على تنظيم تحديات المذيعين، إنشاء بنرات احترافية، إرسال الإشعارات تلقائياً، وتحليل أداء المذيعين في مكان واحد.</p>
+<div class="hero-actions"><button class="btn" onclick="openModal('registerModal')">ابدأ تجربتك المجانية ←</button>
+<button class="btn btn-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">اكتشف المميزات</button></div></section>
+<div class="container"><div class="section-title" id="features"><h2>كل ما تحتاجه وكالتك في منصة واحدة</h2><p>أدوات ذكية لتسهيل الإدارة وتوفير الوقت وتحسين الأداء.</p></div>
+<div class="features">
+<div class="feature"><div class="feature-icon">🎨</div><h3>بنرات التحديات</h3><p>ارفع صور التحدي وشعار الوكالة واختر القوالب.</p></div>
+<div class="feature"><div class="feature-icon">📨</div><h3>إرسال Telegram</h3><p>تنظيم إرسال إشعارات التحديات إلى مجموعات Telegram.</p></div>
+<div class="feature"><div class="feature-icon">⏰</div><h3>التذكير التلقائي</h3><p>إرسال التنبيه قبل موعد التحدي وعند البداية.</p></div>
+<div class="feature"><div class="feature-icon">📊</div><h3>تحليل أداء المذيعين</h3><p>رفع ملف Excel والحصول على تقرير أداء.</p></div>
+<div class="feature"><div class="feature-icon">📅</div><h3>جدول التحديات</h3><p>تنظيم التحديات ومواعيدها والقائمة اليومية.</p></div>
+<div class="feature"><div class="feature-icon">🏢</div><h3>إدارة الوكالة</h3><p>مساحة خاصة بكل وكالة لإدارة بياناتها.</p></div></div>
+<div class="section-title"><h2>ابدأ دون مخاطرة</h2><p>جرب إمكانيات المنصة خلال فترة التجربة.</p></div>
+<div class="pricing"><div class="tag">🎁 عرض التسجيل الجديد</div><h2>التجربة المجانية</h2><div class="price">7 أيام</div>
+<ul><li>إنشاء حساب خاص بالوكالة</li><li>تجربة أدوات إدارة التحديات</li><li>تجربة قوالب البنرات</li><li>اكتشاف أدوات التحليل</li><li>التواصل مع الإدارة بعد انتهاء التجربة</li></ul>
+<button class="btn full" onclick="openModal('registerModal')">أنشئ حساب وكالتك الآن</button></div></div>
+<footer class="footer">CHALLENGE MANAGER © 2026<br>منصة إدارة التحديات وتحليل أداء الوكالات</footer></div>
+
+<!-- إنشاء حساب -->
+<div id="registerModal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal('registerModal')">×</button>
+<h2>🚀 إنشاء حساب وكالة</h2><p style="color:var(--muted);line-height:1.8">أنشئ حساب وكالتك وابدأ تجربتك المجانية لمدة 7 أيام.</p>
+<div id="registerMessage" class="message"></div><form onsubmit="registerAgency(event)">
+<div class="field"><label>اسم الوكالة</label><input id="regAgency" required placeholder="اسم وكالتك"></div>
+<div class="field"><label>اسم المسؤول</label><input id="regName" required placeholder="اسم صاحب الوكالة"></div>
+<div class="field"><label>رقم الهاتف / واتساب</label><input id="regPhone" required placeholder="رقم التواصل"></div>
+<div class="field"><label>البريد الإلكتروني</label><input id="regEmail" type="email" required placeholder="example@email.com"></div>
+<div class="field"><label>كلمة المرور</label><input id="regPassword" type="password" minlength="8" required></div>
+<div class="field"><label>تأكيد كلمة المرور</label><input id="regConfirm" type="password" minlength="8" required></div>
+<button class="btn full" id="registerButton" type="submit">إنشاء الحساب وبدء التجربة</button></form>
+<p style="text-align:center;color:var(--muted)">لديك حساب؟ <a href="#" onclick="switchModal('registerModal','loginModal');return false">تسجيل الدخول</a></p></div></div>
+<!-- تسجيل الدخول -->
+<div id="loginModal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal('loginModal')">×</button>
+<h2>تسجيل دخول الوكالة</h2><div id="loginMessage" class="message"></div>
+<form onsubmit="loginAgency(event)"><div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required></div>
+<div class="field"><label>كلمة المرور</label><input id="loginPassword" type="password" required></div><button class="btn full" type="submit">دخول إلى حسابي</button></form>
+<p style="text-align:center"><a href="#" onclick="showForgot();return false">نسيت كلمة المرور؟</a></p>
+<p style="text-align:center;color:var(--muted)">ليس لديك حساب؟ <a href="#" onclick="switchModal('loginModal','registerModal');return false">سجل وكالتك</a></p></div></div>
+<!-- استعادة كلمة المرور -->
+<div id="forgotModal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal('forgotModal')">×</button>
+<h2>استعادة كلمة المرور</h2><div id="forgotMessage" class="message"></div>
+<div class="field"><label>البريد الإلكتروني</label><input id="forgotEmail" type="email" placeholder="البريد المسجل"></div>
+<button class="btn full" onclick="resetPassword()">إرسال رابط الاستعادة</button></div></div>
+
+<!-- لوحة الوكالة الكاملة -->
+<div id="agencyDashboard" class="dashboard hidden"><div class="dash-header"><div class="logo">🏆 CHALLENGE <span>MANAGER</span></div><button class="btn btn-red" onclick="logoutAgency()">تسجيل الخروج</button></div>
+<div class="dash-content">
+<div class="welcome"><h1>مرحباً بك في CHALLENGE MANAGER 👋</h1><p id="agencyWelcome">مساحة وكالتك الخاصة</p><span class="status-pill" id="agencyStatus">التجربة المجانية</span></div>
+<div class="trial-card"><h3>🎁 فترة تجربتك المجانية</h3><div class="trial-number" id="trialDays">—</div>
+<p id="trialDescription" style="color:var(--muted)">يتم تحميل بيانات اشتراكك...</p>
+<div id="trialContact" class="hidden"><p>انتهت فترة التجربة. تواصلي مع إدارة المنصة لمتابعة الاشتراك.</p>
+<a id="whatsappLink" target="_blank" rel="noopener"><button class="btn btn-green">التواصل مع الإدارة عبر واتساب</button></a></div></div>
+
+<!-- إدارة التحديات -->
+<section class="challenge-section"><h2>📅 إدارة التحديات</h2><p style="color:var(--muted)">إضافة ومتابعة جميع تحديات وكالتك.</p>
+<div class="challenge-toolbar"><button class="btn btn-green" onclick="showChallengeForm()">+ إضافة تحدٍ جديد</button><button class="btn btn-outline" onclick="loadChallenges()">↻ تحديث القائمة</button></div>
+<div id="challengeMessage" class="challenge-message"></div>
+<div id="challengeForm" class="challenge-form hidden"><h3 id="challengeFormTitle">إضافة تحدٍ جديد</h3>
+<form onsubmit="saveChallenge(event)"><div class="challenge-fields">
+<div><label>اسم المنافس الأول</label><input id="competitorOneName" required></div>
+<div><label>معرف المنافس الأول</label><input id="competitorOneId"></div>
+<div class="photo-field"><label>صورة المنافس الأول (إجباري — من الهاتف)</label><input id="competitorOneFile" type="file" accept="image/*" required onchange="previewCompetitor('competitorOneFile','competitorOnePreview')"><img id="competitorOnePreview" class="photo-preview hidden" alt="معاينة المنافس الأول"></div>
+<div><label>اسم المنافس الثاني</label><input id="competitorTwoName" required></div>
+<div><label>معرف المنافس الثاني</label><input id="competitorTwoId"></div>
+<div class="photo-field"><label>صورة المنافس الثاني (إجباري — من الهاتف)</label><input id="competitorTwoFile" type="file" accept="image/*" required onchange="previewCompetitor('competitorTwoFile','competitorTwoPreview')"><img id="competitorTwoPreview" class="photo-preview hidden" alt="معاينة المنافس الثاني"></div>
+<div><label>تاريخ ووقت التحدي</label><input id="challengeDate" type="datetime-local" required></div>
+<div><label>حالة التحدي</label><select id="challengeStatus"><option value="scheduled">قادم</option><option value="ongoing">جارٍ</option><option value="completed">مكتمل</option><option value="cancelled">ملغى</option></select></div>
 </div>
-<div id="register" class="modal hidden"><div class="modalbox"><button class="close" onclick="closeM('register')">×</button><h2>إنشاء حساب وكالة</h2><div id="regMsg"></div><form onsubmit="register(event)">
-<div class="field"><label>اسم الوكالة</label><input id="regAgency" required></div><div class="field"><label>اسم المسؤول</label><input id="regName" required></div><div class="field"><label>رقم الهاتف / واتساب</label><input id="regPhone" required></div><div class="field"><label>البريد الإلكتروني</label><input id="regEmail" type="email" required></div><div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="regPass" type="password" minlength="8" required></div><div class="field"><label>تأكيد كلمة المرور</label><input id="regConfirm" type="password" minlength="8" required></div><button class="btn full">إنشاء الحساب</button></form><p class="muted">لديك حساب؟ <a href="#" onclick="switchM('register','login');return false">دخول</a></p></div></div>
-<div id="login" class="modal hidden"><div class="modalbox"><button class="close" onclick="closeM('login')">×</button><h2>تسجيل الدخول</h2><div id="loginMsg"></div><form onsubmit="login(event)"><div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required></div><div class="field"><label>كلمة المرور</label><input id="loginPass" type="password" required></div><button class="btn full">دخول</button></form><p><a href="#" onclick="forgot();return false">نسيت كلمة المرور؟</a></p></div></div>
-<div id="forgot" class="modal hidden"><div class="modalbox"><button class="close" onclick="closeM('forgot')">×</button><h2>استعادة كلمة المرور</h2><div id="forgotMsg"></div><div class="field"><label>البريد الإلكتروني</label><input id="forgotEmail" type="email" required></div><button class="btn full" onclick="resetPass()">إرسال الرابط</button></div></div>
-<div id="dash" class="hidden"><div class="head"><div class="logo">🏆 CHALLENGE <span>MANAGER</span></div><button class="btn red" onclick="logout()">تسجيل الخروج</button></div><div class="wrap">
-<div class="panel"><h2>مرحباً بك 👋</h2><p id="welcome" class="muted"></p><span class="pill" id="subStatus">التجربة المجانية</span><p id="subDays" class="muted"></p></div>
-<section><h2>📅 إدارة التحديات</h2><div class="toolbar"><button class="btn green" onclick="showForm()">+ إضافة تحدٍ جديد</button><button class="btn outline" onclick="loadChallenges()">تحديث القائمة</button></div><div id="challengeMsg"></div>
-<div id="challengeForm" class="formbox hidden"><h3 id="formTitle">إضافة تحدٍ</h3><form onsubmit="saveChallenge(event)"><div class="fields">
-<div><label>اسم المنافس الأول</label><input id="oneName" required></div><div><label>معرف المنافس الأول ID</label><input id="oneId"></div>
-<div class="photo"><label>صورة المنافس الأول — إجباري</label><input id="oneFile" type="file" accept="image/*" required onchange="preview('oneFile','onePreview')"><img id="onePreview" class="preview hidden"></div>
-<div><label>اسم المنافس الثاني</label><input id="twoName" required></div><div><label>معرف المنافس الثاني ID</label><input id="twoId"></div>
-<div class="photo"><label>صورة المنافس الثاني — إجباري</label><input id="twoFile" type="file" accept="image/*" required onchange="preview('twoFile','twoPreview')"><img id="twoPreview" class="preview hidden"></div>
-<div><label>تاريخ ووقت التحدي</label><input id="challengeDate" type="datetime-local" required></div><div><label>الحالة</label><select id="challengeStatus"><option value="scheduled">قادم</option><option value="ongoing">جارٍ</option><option value="completed">مكتمل</option><option value="cancelled">ملغى</option></select></div>
-</div><canvas id="canvas" width="1248" height="1248" class="hidden"></canvas><img id="posterPreview" class="poster hidden" alt="معاينة الملصق">
-<div class="actions"><button class="btn green" id="saveBtn">حفظ التحدي وإنشاء الملصق</button><button type="button" class="btn outline" onclick="hideForm()">إلغاء</button></div></form></div>
-<h3>التحديات المسجلة</h3><div id="challengeList" class="cards"><div class="empty">جارٍ التحميل...</div></div></section>
+<canvas id="posterCanvas" width="1248" height="1248" class="hidden"></canvas><img id="posterPreview" class="poster-preview hidden" alt="معاينة ملصق التحدي">
+<div class="challenge-actions"><button class="btn btn-green" id="challengeSaveButton" type="submit">حفظ التحدي وإنشاء الملصق</button><button class="btn btn-outline" type="button" onclick="hideChallengeForm()">إلغاء</button></div></form></div>
+<h3>التحديات المسجلة</h3><div id="challengeList" class="challenge-list"><div class="challenge-empty">جارٍ تحميل التحديات...</div></div></section>
+
+<!-- الخدمات الأخرى محفوظة -->
+<section class="challenge-section"><h2>خدمات الوكالة</h2><div class="dash-grid">
+<div class="dash-item"><div class="icon">🎨</div><h3>بنرات التحديات</h3><p>إنشاء ملصقات التحديات بصور المنافسين وتصميم ذهبي فاخر.</p><span style="color:var(--green)">متاحة</span></div>
+<div class="dash-item"><div class="icon">📨</div><h3>Telegram</h3><p>ربط مجموعة الوكالة وإدارة الإشعارات.</p><span style="color:var(--muted)">ربط الإرسال الحالي</span></div>
+<div class="dash-item"><div class="icon">📊</div><h3>تحليل المذيعين</h3><p>رفع ملف Excel وتحليل أداء المذيعين وأهدافهم.</p><span style="color:var(--muted)">قيد التطوير</span></div>
+<div class="dash-item"><div class="icon">📄</div><h3>التقارير</h3><p>تقارير الوكالة وتحليل النتائج.</p><span style="color:var(--muted)">قيد التطوير</span></div>
+</div></section>
 </div></div>
+
 <script>
-const URL="https://fdrxqnqhvdlinoqarjix.supabase.co";
-const KEY="sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
-const SITE="https://samah199.github.io/challenge-manager/";
-const BUCKET="challenge-assets";
-const db=window.supabase.createClient(URL,KEY);
-let agency=null,subscription=null,editing=null;
-const el=id=>document.getElementById(id);
-function openM(id){el(id).classList.remove('hidden')}function closeM(id){el(id).classList.add('hidden')}function switchM(a,b){closeM(a);openM(b)}
-function msg(id,t,kind='error'){el(id).innerHTML='';const d=document.createElement('div');d.className='msg '+kind;d.textContent=t;el(id).appendChild(d)}
-function clearMsg(id){el(id).innerHTML=''}
-function showLanding(){el('landing').classList.remove('hidden');el('dash').classList.add('hidden')}
-function showDash(){el('landing').classList.add('hidden');el('dash').classList.remove('hidden')}
-async function ensureAgency(user){
- let {data:member,error}=await db.from('agency_members').select('agency_id,role').eq('user_id',user.id).maybeSingle();if(error)throw error;
- let ag=null;if(member?.agency_id){let r=await db.from('agencies').select('id,name,status').eq('id',member.agency_id).maybeSingle();if(r.error)throw r.error;ag=r.data}
- if(!ag){let r=await db.from('agencies').select('id,name,status').eq('created_by',user.id).maybeSingle();if(r.error)throw r.error;ag=r.data}
- if(!ag){let r=await db.from('agencies').insert({name:user.user_metadata?.agency_name||'وكالة جديدة',created_by:user.id,status:'pending'}).select('id,name,status').single();if(r.error)throw r.error;ag=r.data}
- if(!member){let r=await db.from('agency_members').insert({agency_id:ag.id,user_id:user.id,role:'owner'});if(r.error)throw r.error}
- let sr=await db.from('subscriptions').select('*').eq('agency_id',ag.id).maybeSingle();if(sr.error)throw sr.error;let sub=sr.data;
- if(!sub){let start=new Date(),end=new Date(start);end.setDate(end.getDate()+7);let r=await db.from('subscriptions').insert({agency_id:ag.id,plan:'trial',status:'trial',trial_starts_at:start.toISOString(),trial_ends_at:end.toISOString()}).select().single();if(r.error)throw r.error;sub=r.data}
- agency=ag;subscription=sub;
+/* إعداد Supabase — نفس إعدادات المشروع */
+const SUPABASE_URL="https://fdrxqnqhvdlinoqarjix.supabase.co";
+const SUPABASE_KEY="sb_publishable_frL9rAl_YDi6ankCretdQw_5mC99_i9";
+const SITE_URL="https://samah199.github.io/challenge-manager/";
+const ADMIN_WHATSAPP="PUT_ADMIN_NUMBER_HERE";
+/* يجب إنشاء bucket باسم challenge-assets من Supabase Storage */
+const STORAGE_BUCKET="challenge-assets";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentAgency=null,currentSubscription=null,busy=false,editingChallengeId=null;
+function openModal(id){document.getElementById(id).classList.remove("hidden")}
+function closeModal(id){document.getElementById(id).classList.add("hidden")}
+function switchModal(a,b){closeModal(a);openModal(b)}
+function message(id,text,type="info"){const el=document.getElementById(id);el.textContent=text;el.className="message "+type}
+function clearMessage(id){const el=document.getElementById(id);el.textContent="";el.className="message"}
+function showLanding(){document.getElementById("landing").classList.remove("hidden");document.getElementById("agencyDashboard").classList.add("hidden")}
+function showDashboard(){document.getElementById("landing").classList.add("hidden");document.getElementById("agencyDashboard").classList.remove("hidden")}
+function setRegisterBusy(value){const b=document.getElementById("registerButton");b.disabled=value;b.textContent=value?"جارٍ إنشاء الحساب...":"إنشاء الحساب وبدء التجربة"}
+
+async function ensureAgencyForUser(user){
+ if(!user)throw new Error("لم يتم العثور على حساب المستخدم.");
+ const agencyName=user.user_metadata?.agency_name||"وكالة جديدة";
+ const {data:member,error:memberError}=await db.from("agency_members").select("agency_id,role").eq("user_id",user.id).maybeSingle();
+ if(memberError)throw new Error("تعذر فحص عضوية الوكالة: "+memberError.message);
+ let agency=null;
+ if(member?.agency_id){const {data,error}=await db.from("agencies").select("id,name,status").eq("id",member.agency_id).maybeSingle();if(error)throw new Error("تعذر قراءة الوكالة: "+error.message);agency=data}
+ if(!agency){const {data,error}=await db.from("agencies").select("id,name,status").eq("created_by",user.id).maybeSingle();if(error)throw new Error("تعذر البحث عن الوكالة: "+error.message);agency=data}
+ if(!agency){const {data,error}=await db.from("agencies").insert({name:agencyName,created_by:user.id,status:"pending"}).select("id,name,status").single();if(error)throw new Error("تعذر إنشاء الوكالة: "+error.message);agency=data}
+ if(!member){const {error}=await db.from("agency_members").insert({agency_id:agency.id,user_id:user.id,role:"owner"});if(error)throw new Error("تعذر ربط الحساب بالوكالة: "+error.message)}
+ const {data:oldSub,error:oldSubError}=await db.from("subscriptions").select("*").eq("agency_id",agency.id).maybeSingle();
+ if(oldSubError)throw new Error("تعذر فحص الاشتراك: "+oldSubError.message);
+ let subscription=oldSub;
+ if(!subscription){const start=new Date(),end=new Date(start);end.setDate(end.getDate()+7);const {data,error}=await db.from("subscriptions").insert({agency_id:agency.id,plan:"trial",status:"trial",trial_starts_at:start.toISOString(),trial_ends_at:end.toISOString()}).select().single();if(error)throw new Error("تعذر إنشاء الاشتراك: "+error.message);subscription=data}
+ currentAgency=agency;currentSubscription=subscription;return {agency,subscription}
 }
-async function register(e){e.preventDefault();clearMsg('regMsg');if(el('regPass').value!==el('regConfirm').value){msg('regMsg','كلمتا المرور غير متطابقتين.');return}
- try{let {data,error}=await db.auth.signUp({email:el('regEmail').value.trim(),password:el('regPass').value,options:{emailRedirectTo:SITE,data:{full_name:el('regName').value.trim(),agency_name:el('regAgency').value.trim(),phone:el('regPhone').value.trim()}}});if(error)throw error;if(!data.session){msg('regMsg','تم إنشاء الحساب. أكّدي البريد الإلكتروني ثم سجّلي الدخول.','success');return}await loadDashboard(data.user);closeM('register')}catch(x){msg('regMsg',x.message)}}
-async function login(e){e.preventDefault();clearMsg('loginMsg');let {data,error}=await db.auth.signInWithPassword({email:el('loginEmail').value.trim(),password:el('loginPass').value});if(error){msg('loginMsg',error.message);return}try{await loadDashboard(data.user);closeM('login')}catch(x){msg('loginMsg','تعذر تحميل الوكالة: '+x.message)}}
-async function loadDashboard(user){await ensureAgency(user);el('welcome').textContent='أهلاً '+(user.user_metadata?.full_name||'مسؤول الوكالة')+' — '+agency.name;let end=subscription.trial_ends_at?new Date(subscription.trial_ends_at):null;let days=end?Math.ceil((end-new Date())/86400000):0;el('subDays').textContent=days>0?'متبقي من التجربة المجانية: '+days+' يوم':'انتهت التجربة المجانية.';el('subStatus').textContent=days>0?'تجربة مجانية':'انتهى الاشتراك';showDash();await loadChallenges()}
-function forgot(){closeM('login');el('forgotEmail').value=el('loginEmail').value;openM('forgot')}
-async function resetPass(){clearMsg('forgotMsg');let {error}=await db.auth.resetPasswordForEmail(el('forgotEmail').value.trim(),{redirectTo:SITE});if(error)msg('forgotMsg',error.message);else msg('forgotMsg','تم إرسال رابط الاستعادة إلى بريدك.','success')}
-async function logout(){await db.auth.signOut();agency=null;subscription=null;showLanding()}
-function preview(input,img){let f=el(input).files[0];if(!f)return;if(!f.type.startsWith('image/')){msg('challengeMsg','الملف المختار ليس صورة.');el(input).value='';return}el(img).src=URL.createObjectURL(f);el(img).classList.remove('hidden')}
-function showForm(ch=null){editing=ch?.id||null;clearMsg('challengeMsg');el('formTitle').textContent=ch?'تعديل التحدي':'إضافة تحدٍ جديد';el('oneName').value=ch?.competitor_one_name||'';el('oneId').value=ch?.competitor_one_id||'';el('twoName').value=ch?.competitor_two_name||'';el('twoId').value=ch?.competitor_two_id||'';el('challengeDate').value=ch?.scheduled_at?localDate(ch.scheduled_at):'';el('challengeStatus').value=ch?.status||'scheduled';el('oneFile').value='';el('twoFile').value='';el('oneFile').required=true;el('twoFile').required=true;el('onePreview').classList.add('hidden');el('twoPreview').classList.add('hidden');el('posterPreview').classList.add('hidden');el('challengeForm').classList.remove('hidden');el('challengeForm').scrollIntoView({behavior:'smooth'})}
-function localDate(v){let d=new Date(v),l=new Date(d-d.getTimezoneOffset()*60000);return l.toISOString().slice(0,16)}
-function hideForm(){el('challengeForm').classList.add('hidden');el('challengeForm').querySelector('form').reset();editing=null}
-function loadImg(file){return new Promise((res,rej)=>{let im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
-function gold(ctx,t,x,y,size){ctx.save();ctx.textAlign='center';ctx.font='bold '+size+'px Arial';ctx.lineWidth=5;ctx.strokeStyle='#542c00';ctx.strokeText(t,x,y);let g=ctx.createLinearGradient(0,y-size,0,y);g.addColorStop(0,'#fff5bb');g.addColorStop(.5,'#f5bd35');g.addColorStop(1,'#b66a08');ctx.fillStyle=g;ctx.shadowColor='#ffbd26';ctx.shadowBlur=13;ctx.fillText(t,x,y);ctx.restore()}
-function circle(ctx,im,x,y,r){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();let s=Math.max(2*r/im.width,2*r/im.height);ctx.drawImage(im,x-im.width*s/2,y-im.height*s/2,im.width*s,im.height*s);ctx.restore();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.lineWidth=12;ctx.strokeStyle='#f1b632';ctx.shadowColor='#ffb51b';ctx.shadowBlur=22;ctx.stroke();ctx.shadowBlur=0}
-async function buildPoster(f1,f2,d){let [a,b]=await Promise.all([loadImg(f1),loadImg(f2)]),c=el('canvas'),x=c.getContext('2d'),w=1248,h=1248;
-let bg=x.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#020202');bg.addColorStop(.5,'#211400');bg.addColorStop(1,'#020202');x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#e8ae32';x.lineWidth=10;x.strokeRect(20,20,w-40,h-40);x.lineWidth=2;x.strokeStyle='#8d5d18';x.strokeRect(38,38,w-76,h-76);
-for(let i=0;i<65;i++){x.fillStyle='rgba(255,190,55,.5)';x.beginPath();x.arc((i*83)%w,(i*137)%h,2+i%3,0,7);x.fill()}
-gold(x,'♛  CHALLENGE MANAGER  ♛',w/2,120,48);gold(x,'وكالة التحديات',w/2,195,52);circle(x,a,330,490,225);circle(x,b,918,490,225);gold(x,'VS',w/2,535,100);
-function plate(px,py,pw,ph){x.fillStyle='#050505';x.strokeStyle='#e6ad35';x.lineWidth=7;x.beginPath();x.roundRect(px,py,pw,ph,18);x.fill();x.stroke()}
-plate(55,755,535,100);plate(658,755,535,100);gold(x,d.one,322,820,34);gold(x,d.two,925,820,34);plate(100,875,445,78);plate(703,875,445,78);gold(x,'ID: '+(d.id1||'—'),322,929,33);gold(x,'ID: '+(d.id2||'—'),925,929,33);plate(85,1010,1078,125);let dt=new Date(d.date);gold(x,'التاريخ: '+dt.toLocaleDateString('en-CA')+'  |  الساعة: '+dt.toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}),w/2,1088,34);gold(x,'✦  THE CHALLENGE  ✦',w/2,1190,30);
-el('posterPreview').src=c.toDataURL('image/png');el('posterPreview').classList.remove('hidden');return await new Promise(r=>c.toBlob(r,'image/png'))}
-async function upload(file,path){let {data,error}=await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(error)throw new Error('رفع الملفات: '+error.message);return db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl}
-async function saveChallenge(e){e.preventDefault();if(!agency?.id)return;let f1=el('oneFile').files[0],f2=el('twoFile').files[0];if(!f1||!f2){msg('challengeMsg','رفع صورة المنافس الأول والثاني إجباري.');return}
-let b=el('saveBtn');b.disabled=true;b.textContent='جارٍ رفع الصور وإنشاء الملصق...';
-try{let one=el('oneName').value.trim(),two=el('twoName').value.trim(),date=el('challengeDate').value;if(!one||!two||!date)throw Error('أكملي بيانات التحدي');let base=agency.id+'/'+Date.now();let [u1,u2]=await Promise.all([upload(f1,base+'_one'),upload(f2,base+'_two')]);let blob=await buildPoster(f1,f2,{one,two,id1:el('oneId').value.trim(),id2:el('twoId').value.trim(),date});let poster=await upload(new File([blob],'poster.png',{type:'image/png'}),base+'_poster.png');
-let row={agency_id:agency.id,competitor_one_name:one,competitor_one_id:el('oneId').value.trim()||null,competitor_one_image:u1,competitor_two_name:two,competitor_two_id:el('twoId').value.trim()||null,competitor_two_image:u2,scheduled_at:new Date(date).toISOString(),status:el('challengeStatus').value,poster_image:poster};
-let r=editing?await db.from('challenges').update(row).eq('id',editing).eq('agency_id',agency.id).select('id').single():await db.from('challenges').insert(row).select('id').single();if(r.error)throw r.error;hideForm();msg('challengeMsg','تم حفظ التحدي وإنشاء الملصق ورفع الصور.','success');await loadChallenges()
-}catch(x){msg('challengeMsg','تعذر الحفظ: '+x.message)}finally{b.disabled=false;b.textContent='حفظ التحدي وإنشاء الملصق'}}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadChallenges(){let l=el('challengeList');l.innerHTML='<div class="empty">جارٍ التحميل...</div>';try{let {data,error}=await db.from('challenges').select('*').eq('agency_id',agency.id).order('scheduled_at');if(error)throw error;if(!data.length){l.innerHTML='<div class="empty">لا توجد تحديات مسجلة.</div>';return}l.innerHTML=data.map(c=>`<article class="card"><h3>${esc(c.competitor_one_name)} ⚔️ ${esc(c.competitor_two_name)}</h3><p class="muted">${esc(new Date(c.scheduled_at).toLocaleString('ar-DZ'))}</p>${c.poster_image?`<a href="${esc(c.poster_image)}" target="_blank" rel="noopener">عرض ملصق التحدي</a>`:''}<div class="actions"><button class="btn" onclick="editChallenge('${c.id}')">تعديل</button><button class="btn red" onclick="deleteChallenge('${c.id}')">حذف</button></div></article>`).join('')}catch(x){l.innerHTML='<div class="empty">تعذر تحميل القائمة: '+esc(x.message)+'</div>'}}
-async function editChallenge(id){let {data,error}=await db.from('challenges').select('*').eq('id',id).eq('agency_id',agency.id).single();if(error){msg('challengeMsg',error.message);return}showForm(data);msg('challengeMsg','للتعديل، أعيدي اختيار صور المتنافسين لأن رفع الصورتين إجباري.','success')}
-async function deleteChallenge(id){if(!confirm('هل تريدين حذف التحدي؟'))return;let {error}=await db.from('challenges').delete().eq('id',id).eq('agency_id',agency.id);if(error)msg('challengeMsg',error.message);else{msg('challengeMsg','تم حذف التحدي.','success');loadChallenges()}}
-async function init(){let {data}=await db.auth.getSession();if(!data.session){showLanding();return}try{await loadDashboard(data.session.user)}catch(e){showLanding();alert(e.message)}}init();
+async function registerAgency(event){
+ event.preventDefault();if(busy)return;clearMessage("registerMessage");
+ const name=document.getElementById("regAgency").value.trim(),fullName=document.getElementById("regName").value.trim(),phone=document.getElementById("regPhone").value.trim(),email=document.getElementById("regEmail").value.trim(),password=document.getElementById("regPassword").value,confirmPassword=document.getElementById("regConfirm").value;
+ if(password.length<8){message("registerMessage","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");return}
+ if(password!==confirmPassword){message("registerMessage","كلمتا المرور غير متطابقتين.","error");return}
+ busy=true;setRegisterBusy(true);
+ try{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:SITE_URL,data:{full_name:fullName,agency_name:name,phone}}});if(error)throw error;if(!data.user)throw new Error("لم يتم إنشاء الحساب.");
+ if(!data.session){message("registerMessage","تم إنشاء الحساب. أكّدي البريد الإلكتروني من الرسالة التي وصلتك، ثم سجّلي الدخول.","success");return}
+ await loadAgencyDashboard(data.user);closeModal("registerModal")
+ }catch(error){message("registerMessage",error.message,"error")}finally{busy=false;setRegisterBusy(false)}
+}
+async function loginAgency(event){
+ event.preventDefault();clearMessage("loginMessage");const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});if(error){message("loginMessage","تعذر تسجيل الدخول: "+error.message,"error");return}
+ try{await loadAgencyDashboard(data.user);closeModal("loginModal")}catch(err){message("loginMessage","تم تسجيل الدخول لكن تعذر تحميل الوكالة: "+err.message,"error")}
+}
+async function loadAgencyDashboard(user){
+ const result=await ensureAgencyForUser(user);currentAgency=result.agency;currentSubscription=result.subscription;
+ const fullName=user.user_metadata?.full_name||"مسؤول الوكالة";
+ document.getElementById("agencyWelcome").textContent="أهلاً "+fullName+" — وكالة "+currentAgency.name;
+ showDashboard();displaySubscription();await loadChallenges()
+}
+function displaySubscription(){
+ const sub=currentSubscription,daysElement=document.getElementById("trialDays"),description=document.getElementById("trialDescription"),status=document.getElementById("agencyStatus"),contact=document.getElementById("trialContact");
+ if(!sub){daysElement.textContent="—";description.textContent="لا يوجد اشتراك مسجل.";contact.classList.remove("hidden");return}
+ const now=new Date();let endDate=null;if(sub.status==="trial")endDate=sub.trial_ends_at?new Date(sub.trial_ends_at):null;else if(sub.plan==="monthly")endDate=sub.paid_ends_at?new Date(sub.paid_ends_at):null;
+ const days=endDate?Math.ceil((endDate.getTime()-now.getTime())/86400000):0;
+ if(sub.status==="cancelled"||sub.status==="canceled"){daysElement.textContent="ملغى";description.textContent="هذا الاشتراك ملغى.";contact.classList.remove("hidden");status.textContent="اشتراك ملغى"}
+ else if(sub.status==="expired"||(endDate&&days<=0)){daysElement.textContent="0";description.textContent="انتهت صلاحية اشتراكك.";contact.classList.remove("hidden");status.textContent="انتهى الاشتراك"}
+ else{daysElement.textContent=Math.max(days,0)+" يوم";description.textContent=sub.status==="trial"?"متبقي من تجربتك المجانية.":"متبقي من اشتراكك المدفوع.";contact.classList.add("hidden");status.textContent=sub.status==="trial"?"تجربة مجانية":"اشتراك نشط"}
+ const whatsapp=document.getElementById("whatsappLink");if(ADMIN_WHATSAPP!=="PUT_ADMIN_NUMBER_HERE"){const text=encodeURIComponent("مرحباً، أنا ممثل وكالة "+(currentAgency?.name||"")+" وأريد متابعة اشتراكي في CHALLENGE MANAGER.");whatsapp.href="https://wa.me/"+ADMIN_WHATSAPP+"?text="+text}else whatsapp.href="#"
+}
+function showForgot(){closeModal("loginModal");openModal("forgotModal");document.getElementById("forgotEmail").value=document.getElementById("loginEmail").value}
+async function resetPassword(){clearMessage("forgotMessage");const email=document.getElementById("forgotEmail").value.trim();if(!email){message("forgotMessage","أدخلي البريد الإلكتروني.","error");return}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});if(error)message("forgotMessage",error.message,"error");else message("forgotMessage","تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.","success")}
+async function logoutAgency(){await db.auth.signOut();currentAgency=null;currentSubscription=null;editingChallengeId=null;showLanding()}
+
+/* إدارة التحديات */
+const challengeStatusLabels={scheduled:"قادم",ongoing:"جارٍ",completed:"مكتمل",cancelled:"ملغى"};
+function escapeChallengeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+function showChallengeMessage(text,type="success"){const box=document.getElementById("challengeMessage");box.textContent=text;box.className="challenge-message "+type}
+function hideChallengeMessage(){const box=document.getElementById("challengeMessage");box.textContent="";box.className="challenge-message"}
+function previewCompetitor(inputId,imgId){const file=document.getElementById(inputId).files[0];if(!file)return;if(!file.type.startsWith("image/")){showChallengeMessage("الرجاء اختيار ملف صورة صالح.","error");document.getElementById(inputId).value="";return}
+ const img=document.getElementById(imgId);if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.dataset.url=URL.createObjectURL(file);img.src=img.dataset.url;img.classList.remove("hidden")}
+function localDateValue(value){const date=new Date(value),local=new Date(date.getTime()-date.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
+function showChallengeForm(challenge=null){
+ hideChallengeMessage();editingChallengeId=challenge?.id||null;
+ document.getElementById("challengeFormTitle").textContent=challenge?"تعديل التحدي":"إضافة تحدٍ جديد";
+ document.getElementById("competitorOneName").value=challenge?.competitor_one_name||"";
+ document.getElementById("competitorOneId").value=challenge?.competitor_one_id||"";
+ document.getElementById("competitorTwoName").value=challenge?.competitor_two_name||"";
+ document.getElementById("competitorTwoId").value=challenge?.competitor_two_id||"";
+ document.getElementById("challengeDate").value=challenge?.scheduled_at?localDateValue(challenge.scheduled_at):"";
+ document.getElementById("challengeStatus").value=challenge?.status||"scheduled";
+ for(const [input,img] of [["competitorOneFile","competitorOnePreview"],["competitorTwoFile","competitorTwoPreview"]]){document.getElementById(input).value="";document.getElementById(input).required=true;document.getElementById(img).classList.add("hidden");document.getElementById(img).removeAttribute("src")}
+ document.getElementById("posterPreview").classList.add("hidden");
+ document.getElementById("challengeSaveButton").textContent=challenge?"حفظ التعديلات وإنشاء الملصق":"حفظ التحدي وإنشاء الملصق";
+ document.getElementById("challengeForm").classList.remove("hidden");document.getElementById("challengeForm").scrollIntoView({behavior:"smooth",block:"center"})
+}
+function hideChallengeForm(){document.getElementById("challengeForm").classList.add("hidden");document.getElementById("challengeForm").querySelector("form").reset();editingChallengeId=null}
+async function loadChallenges(){
+ const list=document.getElementById("challengeList");if(!currentAgency?.id){list.innerHTML='<div class="challenge-empty">لم يتم تحديد الوكالة.</div>';return}
+ list.innerHTML='<div class="challenge-empty">جارٍ تحميل التحديات...</div>';
+ try{const {data,error}=await db.from("challenges").select("*").eq("agency_id",currentAgency.id).order("scheduled_at",{ascending:true});if(error)throw error;
+ if(!data||data.length===0){list.innerHTML='<div class="challenge-empty">لا توجد تحديات حتى الآن. أضيفي أول تحدٍ لوكالتك.</div>';return}
+ list.innerHTML=data.map(challenge=>{const first=escapeChallengeHTML(challenge.competitor_one_name),second=escapeChallengeHTML(challenge.competitor_two_name),status=escapeChallengeHTML(challengeStatusLabels[challenge.status]||challenge.status),date=new Date(challenge.scheduled_at).toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"});
+ return `<article class="challenge-card"><h3>${first} ⚔️ ${second}</h3><p>📅 ${escapeChallengeHTML(date)}</p><span class="challenge-status">${status}</span>${challenge.poster_image?`<p><a href="${escapeChallengeHTML(challenge.poster_image)}" target="_blank" rel="noopener">عرض ملصق التحدي</a></p>`:""}<div class="challenge-actions"><button class="btn" onclick="editChallenge('${challenge.id}')">تعديل</button><button class="btn btn-red" onclick="deleteChallenge('${challenge.id}')">حذف</button></div></article>`}).join("")
+ }catch(error){list.innerHTML='<div class="challenge-empty">تعذر تحميل التحديات.</div>';showChallengeMessage("خطأ في تحميل التحديات: "+error.message,"error")}
+}
+
+/* تصميم الملصق الأسود والذهبي مع صور المنافسين */
+function loadImageFromFile(file){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("تعذر قراءة إحدى الصور."));image.src=URL.createObjectURL(file)})}
+function drawGoldText(ctx,text,x,y,size){ctx.save();ctx.textAlign="center";ctx.font="bold "+size+"px Arial";ctx.lineWidth=5;ctx.strokeStyle="#4d2700";ctx.strokeText(text,x,y);const grad=ctx.createLinearGradient(0,y-size,0,y+5);grad.addColorStop(0,"#fff5bd");grad.addColorStop(.42,"#f9c84c");grad.addColorStop(1,"#b66b08");ctx.fillStyle=grad;ctx.shadowColor="#ffbd28";ctx.shadowBlur=15;ctx.fillText(text,x,y);ctx.restore()}
+function drawPhotoCircle(ctx,img,cx,cy,r){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();const scale=Math.max((2*r)/img.width,(2*r)/img.height);ctx.drawImage(img,cx-img.width*scale/2,cy-img.height*scale/2,img.width*scale,img.height*scale);ctx.restore();ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.lineWidth=13;ctx.strokeStyle="#eab33e";ctx.shadowColor="#ffbd28";ctx.shadowBlur=22;ctx.stroke();ctx.restore()}
+function drawGoldPlate(ctx,x,y,w,h){ctx.save();ctx.fillStyle="#050505";ctx.strokeStyle="#dca52f";ctx.lineWidth=7;ctx.beginPath();ctx.roundRect(x,y,w,h,18);ctx.fill();ctx.stroke();ctx.restore()}
+async function createChallengePoster(fileOne,fileTwo,details){
+ const [imgOne,imgTwo]=await Promise.all([loadImageFromFile(fileOne),loadImageFromFile(fileTwo)]);
+ const canvas=document.getElementById("posterCanvas"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#020202");bg.addColorStop(.48,"#211400");bg.addColorStop(1,"#020202");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle="#e9b53d";ctx.lineWidth=9;ctx.strokeRect(18,18,w-36,h-36);ctx.lineWidth=2;ctx.strokeStyle="#815516";ctx.strokeRect(35,35,w-70,h-70);
+ for(let i=0;i<95;i++){ctx.fillStyle="rgba(255,190,55,.42)";ctx.beginPath();ctx.arc((i*97)%w,(i*151)%h,1.5+(i%3),0,Math.PI*2);ctx.fill()}
+ drawGoldText(ctx,"♛  CHALLENGE MANAGER  ♛",w/2,105,42);drawGoldText(ctx,"وكالة الشايب",w/2,190,64);
+ drawPhotoCircle(ctx,imgOne,315,470,215);drawPhotoCircle(ctx,imgTwo,933,470,215);drawGoldText(ctx,"VS",w/2,520,105);
+ drawGoldPlate(ctx,48,720,555,95);drawGoldPlate(ctx,645,720,555,95);drawGoldText(ctx,details.oneName,w/2-310,782,32);drawGoldText(ctx,details.twoName,w/2+310,782,32);
+ drawGoldPlate(ctx,100,835,445,78);drawGoldPlate(ctx,703,835,445,78);drawGoldText(ctx,"ID: "+(details.oneId||"—"),322,889,31);drawGoldText(ctx,"ID: "+(details.twoId||"—"),925,889,31);
+ drawGoldPlate(ctx,70,965,1108,130);const date=new Date(details.scheduledAt);
+ const dateText=date.toLocaleDateString("en-CA"),timeText=date.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
+ drawGoldText(ctx,"تاريخ التحدي: "+dateText+"   |   الساعة: "+timeText,w/2,1045,34);drawGoldText(ctx,"✦  THE CHALLENGE  ✦",w/2,1170,31);
+ const preview=document.getElementById("posterPreview");preview.src=canvas.toDataURL("image/png");preview.classList.remove("hidden");
+ return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob),"image/png"))
+}
+async function uploadChallengeAsset(file,path){const {data,error}=await db.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:true,contentType:file.type||"image/png"});if(error)throw new Error("فشل رفع الصور إلى Storage: "+error.message);const {data:publicData}=db.storage.from(STORAGE_BUCKET).getPublicUrl(data.path);return publicData.publicUrl}
+async function saveChallenge(event){
+ event.preventDefault();if(!currentAgency?.id){showChallengeMessage("لم يتم تحديد الوكالة الحالية.","error");return}
+ const fileOne=document.getElementById("competitorOneFile").files[0],fileTwo=document.getElementById("competitorTwoFile").files[0];
+ /* في التعديل نطلب اختيار الصورتين من جديد حتى لا نفقد رابط الصورة عند إعادة الرفع */
+ if(!fileOne||!fileTwo){showChallengeMessage("رفع صورة المنافس الأول وصورة المنافس الثاني إجباري. اختاري الصورتين من الهاتف.","error");return}
+ const button=document.getElementById("challengeSaveButton"),wasEditing=Boolean(editingChallengeId);button.disabled=true;button.textContent="جارٍ رفع الصور وإنشاء الملصق...";
+ try{
+  const oneName=document.getElementById("competitorOneName").value.trim(),twoName=document.getElementById("competitorTwoName").value.trim(),dateValue=document.getElementById("challengeDate").value;
+  if(!oneName||!twoName)throw new Error("يجب إدخال اسمي طرفي التحدي.");if(!dateValue||isNaN(new Date(dateValue).getTime()))throw new Error("يرجى إدخال تاريخ ووقت صحيحين.");
+  const scheduledAt=new Date(dateValue).toISOString(),folder=currentAgency.id+"/"+Date.now();
+  const [oneUrl,twoUrl]=await Promise.all([uploadChallengeAsset(fileOne,folder+"_competitor_one"),uploadChallengeAsset(fileTwo,folder+"_competitor_two")]);
+  const posterBlob=await createChallengePoster(fileOne,fileTwo,{oneName,twoName,oneId:document.getElementById("competitorOneId").value.trim(),twoId:document.getElementById("competitorTwoId").value.trim(),scheduledAt});
+  const posterFile=new File([posterBlob],"challenge-poster.png",{type:"image/png"}),posterUrl=await uploadChallengeAsset(posterFile,folder+"_poster.png");
+  const record={agency_id:currentAgency.id,competitor_one_name:oneName,competitor_one_id:document.getElementById("competitorOneId").value.trim()||null,competitor_one_image:oneUrl,competitor_two_name:twoName,competitor_two_id:document.getElementById("competitorTwoId").value.trim()||null,competitor_two_image:twoUrl,scheduled_at:scheduledAt,status:document.getElementById("challengeStatus").value,poster_image:posterUrl};
+  let result;if(wasEditing){result=await db.from("challenges").update(record).eq("id",editingChallengeId).eq("agency_id",currentAgency.id).select("id").single()}else{result=await db.from("challenges").insert(record).select("id").single()}
+  if(result.error)throw result.error;hideChallengeForm();showChallengeMessage(wasEditing?"تم تعديل التحدي وإنشاء الملصق بنجاح.":"تم حفظ التحدي وإنشاء الملصق بنجاح.","success");await loadChallenges()
+ }catch(error){showChallengeMessage("تعذر حفظ التحدي: "+error.message,"error")}finally{button.disabled=false;button.textContent=wasEditing?"حفظ التعديلات وإنشاء الملصق":"حفظ التحدي وإنشاء الملصق"}
+}
+async function editChallenge(id){if(!currentAgency?.id)return;try{const {data,error}=await db.from("challenges").select("*").eq("id",id).eq("agency_id",currentAgency.id).single();if(error)throw error;showChallengeForm(data);showChallengeMessage("للتعديل، اختاري صورتي المنافسين من الهاتف مرة أخرى لأن رفعهما إجباري.","info")}catch(error){showChallengeMessage("تعذر فتح التحدي: "+error.message,"error")}}
+async function deleteChallenge(id){if(!currentAgency?.id)return;if(!confirm("هل أنت متأكدة من حذف هذا التحدي؟"))return;try{const {data,error}=await db.from("challenges").delete().eq("id",id).eq("agency_id",currentAgency.id).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("لم يتم العثور على التحدي أو لا تملكين صلاحية حذفه.");showChallengeMessage("تم حذف التحدي بنجاح.","success");await loadChallenges()}catch(error){showChallengeMessage("تعذر حذف التحدي: "+error.message,"error")}}
+async function init(){const {data,error}=await db.auth.getSession();if(error||!data.session){showLanding();return}try{await loadAgencyDashboard(data.session.user)}catch(err){showLanding();alert("تم العثور على جلسة دخول، لكن تعذر تحميل الوكالة. السبب: "+err.message)}}
+init();
 </script></body></html>
